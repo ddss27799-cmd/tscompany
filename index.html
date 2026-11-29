@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quik</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#0d0c1d">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="splash">
+  <div class="sp-in">
+    <div class="mark"><svg viewBox="0 0 120 120"><defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f7bff"/><stop offset="1" stop-color="#ff5fa2"/></linearGradient></defs><rect width="120" height="120" rx="34" fill="url(#gs)"/><path transform="translate(18.55 90.60) scale(0.10337 -0.10337)" d="M562 -120 472 1Q432 -7 394 -7Q295 -7 212.5 39.0Q130 85 81.5 167.5Q33 250 33 353Q33 456 81.5 538.0Q130 620 212.5 666.0Q295 712 394 712Q493 712 575.5 666.0Q658 620 705.5 538.0Q753 456 753 353Q753 263 716.5 188.5Q680 114 615 65L769 -120ZM394 149Q478 149 528.5 205.0Q579 261 579 353Q579 446 528.5 501.5Q478 557 394 557Q309 557 258.5 502.0Q208 447 208 353Q208 260 258.5 204.5Q309 149 394 149Z" fill="#fff"/></svg></div>
+    <div class="logo">Quik</div>
+    <div class="tag">быстро · просто · вместе</div>
+    <div class="dots"><i></i><i></i><i></i></div>
+  </div>
+</div>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="common.js"></script>
+<script>
+/* ============ STATE ============ */
+let me=null,chan=null,booted=false,pqT=null;
+const isStaff=()=>!!me&&(me.role==='owner'||me.role==='admin');
+const S={am:'login',au:'',ap:'',aerr:'',busy:false,cur:null,q:'',pq:'',friends:[],incoming:[],outgoing:[],channels:[],msgs:[],posts:[],modal:null,draft:'',pt:''};
+const profileOf=id=>{const f=S.friends.find(x=>x.p.id===id);return f?f.p:null};
+
+/* ============ DATA ============ */
+async function loadMe(id){
+ let{data}=await sb.from('profiles').select('*').eq('id',id).maybeSingle();
+ if(!data){
+  // профиль не создан триггером — создаём сами из логина пользователя
+  const{data:{user}}=await sb.auth.getUser();
+  const u=user?.user_metadata?.username||user?.email?.split('@')[0];
+  if(u){const r=await sb.from('profiles').insert({id,username:u,display_name:u}).select().maybeSingle();if(!r.error)data=r.data;else toast(ru(r.error))}
+ }
+ me=data||null;
+}
+async function loadSocial(){
+ if(!me)return;
+ const rel=(await val(sb.from('friendships').select('id,requester,addressee,status').or(`requester.eq.${me.id},addressee.eq.${me.id}`)))||[];
+ const ids=[...new Set(rel.map(r=>r.requester===me.id?r.addressee:r.requester))];
+ const pm={};
+ if(ids.length){const pr=(await val(sb.from('profiles').select('id,username,display_name,avatar,role,bio').in('id',ids)))||[];pr.forEach(p=>pm[p.id]=p)}
+ S.friends=[];S.incoming=[];S.outgoing=[];
+ rel.forEach(r=>{const p=pm[r.requester===me.id?r.addressee:r.requester];if(!p)return;const it={fid:r.id,p};
+  if(r.status==='accepted')S.friends.push(it);else if(r.addressee===me.id)S.incoming.push(it);else S.outgoing.push(it)});
+ S.friends.sort((a,b)=>a.p.username.localeCompare(b.p.username));
+}
+async function loadChannels(){S.channels=(await val(sb.from('channels').select('*').order('created_at')))||[]}
+async function loadCur(){
+ if(!S.cur)return;
+ if(S.cur.type==='channel'){
+  const d=await val(sb.from('channel_posts').select('id,title,body,created_at,author_id,author:profiles!author_id(username,display_name,avatar,role)').eq('channel_id',S.cur.id).order('created_at',{ascending:false}).limit(150));
+  S.posts=(d||[]).reverse();
+ }else{
+  let q=sb.from('messages').select('id,body,created_at,sender_id,recipient_id,sender:profiles!sender_id(username,display_name,avatar,role)').order('created_at',{ascending:false}).limit(150);
+  if(S.cur.type==='general')q=q.is('recipient_id',null);
+  else q=q.or(`and(sender_id.eq.${me.id},recipient_id.eq.${S.cur.id}),and(sender_id.eq.${S.cur.id},recipient_id.eq.${me.id})`);
+  S.msgs=((await val(q))||[]).reverse();
+ }
+}
+async function refresh(){
+ if(!me)return;
+ try{await Promise.all([loadSocial(),loadChannels()]);await loadCur()}catch(e){toast(ru(e))}
+}
+
+/* ============ AUTH ============ */
+async function submit(){
+ const u=S.au.trim(),p=S.ap;S.aerr='';
+ if(!/^[a-zA-Z0-9_]{3,20}$/.test(u)){S.aerr='Логин: 3–20 латинских букв, цифр или _';return render()}
+ if(p.length<6){S.aerr='Пароль минимум 6 символов';return render()}
+ S.busy=true;render();
+ try{
+  if(S.am==='login'){
+   const{error}=await sb.auth.signInWithPassword({email:emailOf(u),password:p});if(error)throw error;
+  }else{
+   const{data,error}=await sb.auth.signUp({email:emailOf(u),password:p,options:{data:{username:u}}});
+   if(error)throw error;
+   if(!data.session)throw new Error('CONFIRM_EMAIL');
+  }
+ }catch(e){S.aerr=ru(e)}
+ S.busy=false;render();
+}
+function authHTML(){
+ return`<div class="authwrap"><div class="card2">
+ <div style="width:76px;margin:0 auto 8px">${MARK('ga')}</div>
+ <div class="logoS">Quik</div><p class="sub2">Быстрые сообщения, каналы и друзья</p>
+ <div class="seg"><button class="${S.am==='login'?'on':''}" data-a="am" data-v="login">Вход</button><button class="${S.am==='reg'?'on':''}" data-a="am" data-v="reg">Регистрация</button></div>
+ <input class="field-i" data-in="au" placeholder="Логин (латиница, 3–20)" value="${esc(S.au)}" autocomplete="username">
+ <input class="field-i" data-in="ap" type="password" placeholder="Пароль (от 6 символов)" value="${esc(S.ap)}" autocomplete="${S.am==='login'?'current-password':'new-password'}">
+ <div class="err">${esc(S.aerr)}</div>
+ <button class="btn" data-a="submit" ${S.busy?'disabled':''}>${S.busy?'Подождите…':S.am==='login'?'Войти':'Создать аккаунт'}</button>
+ </div></div>`;
+}
+
+/* ============ REALTIME ============ */
+function startRT(){
+ stopRT();
+ chan=sb.channel('quik-live')
+  .on('postgres_changes',{event:'*',schema:'public',table:'messages'},async p=>{
+   const n=p.new||{};
+   const inThis=S.cur&&S.cur.type!=='channel'&&(S.cur.type==='general'?!n.recipient_id:(n.sender_id===S.cur.id||n.recipient_id===S.cur.id));
+   if(inThis||p.eventType==='DELETE'){if(S.cur&&S.cur.type!=='channel'){await loadCur();paintBody()}}
+   else if(p.eventType==='INSERT'&&n.sender_id!==me?.id)toast('💬 Новое сообщение');
+  })
+  .on('postgres_changes',{event:'*',schema:'public',table:'channel_posts'},async()=>{
+   if(S.cur&&S.cur.type==='channel'){await loadCur();paintBody()}
+  })
+  .on('postgres_changes',{event:'*',schema:'public',table:'friendships'},async()=>{
+   try{await loadSocial();render()}catch(e){}
+  })
+  .on('postgres_changes',{event:'*',schema:'public',table:'channels'},async()=>{
+   try{await loadChannels();render()}catch(e){}
+  })
+  .subscribe();
+}
+function stopRT(){if(chan){sb.removeChannel(chan);chan=null}}
+
+/* ============ SESSION ============ */
+async function onSession(session){
+ if(session){
+  if(!me||me.id!==session.user.id)await loadMe(session.user.id);
+  if(me&&me.banned){toast('Аккаунт заблокирован администрацией');await sb.auth.signOut();me=null;stopRT();render();return}
+ if(me){await refresh();startRT();const nx=new URLSearchParams(location.search).get('next');if(nx&&/^[a-z]+\.html(\?[\w=&%.\-]*)?$/.test(nx)){location.replace(nx);return}}
+  else toast('Профиль не найден. Попробуй войти заново');
+ }else{me=null;stopRT()}
+ render();
+}
+function hideSplash(){const s=$('#splash');if(!s)return;s.classList.add('hide');setTimeout(()=>s.remove(),700)}
+sb.auth.onAuthStateChange((ev,session)=>{
+ setTimeout(async()=>{
+  const first=!booted;booted=true;
+  const job=onSession(session);
+  if(first)Promise.all([job,sleep(1900)]).then(hideSplash);
+  else await job;
+ },0);
+});
+setTimeout(hideSplash,6000);
+
+/* ============ OPEN / SEND ============ */
+async function openChat(type,id,name){
+ S.cur={type,id,name};S.draft='';S.pt='';S.msgs=[];S.posts=[];
+ try{await loadCur()}catch(e){toast(ru(e))}
+ render();
+}
+async function sendMsg(){
+ const t=$('#mt');if(!t||!S.cur)return;
+ if(S.cur.type==='channel')return postNew();
+ const body=t.value.trim().slice(0,2000);if(!body)return;
+ t.value='';S.draft='';
+ const{error}=await sb.from('messages').insert({sender_id:me.id,recipient_id:S.cur.type==='dm'?S.cur.id:null,body});
+ if(error){toast(ru(error));t.value=body;S.draft=body;return}
+ await loadCur();paintBody(true);
+}
+async function postNew(){
+ const t=$('#mt'),ti=$('#pt');if(!t||!ti)return;
+ const title=ti.value.trim().slice(0,120),body=t.value.trim().slice(0,4000);
+ if(!title)return toast('Добавь заголовок поста');
+ const{error}=await sb.from('channel_posts').insert({channel_id:S.cur.id,author_id:me.id,title,body});
+ if(error)return toast(ru(error));
+ t.value='';ti.value='';S.draft='';S.pt='';
+ await loadCur();paintBody(true);
+}
+
+/* ============ RENDER ============ */
+function listHTML(){
+ const q=S.q.trim().toLowerCase(),ok=n=>!q||String(n||'').toLowerCase().includes(q);
+ const row=(t,id,name,sub,av)=>{const on=S.cur&&S.cur.type===t&&S.cur.id===id;
+  return`<div class="item ${on?'on':''}" data-a="open" data-t="${t}" data-id="${id}" data-n="${esc(name)}">${av}<div class="meta"><div class="nm">${esc(name)}</div><div class="sub">${esc(sub)}</div></div></div>`};
+ let h='';
+ if(ok('общий чат'))h+=row('general','general','Общий чат','Все участники',`<div class="av" style="background:linear-gradient(135deg,#7b61ff,#ff5fa2)">🌍</div>`);
+ const fr=S.friends.filter(f=>ok(f.p.username)||ok(f.p.display_name));
+ if(fr.length){h+=`<div class="sec">Личные чаты</div>`+fr.map(f=>row('dm',f.p.id,nameOf(f.p),'@'+f.p.username,avEl(f.p))).join('')}
+ const ch=S.channels.filter(c=>ok(c.name));
+ if(ch.length){h+=`<div class="sec">Каналы</div>`+ch.map(c=>row('channel',c.id,c.name,c.description||'Канал',`<div class="av" style="background:linear-gradient(135deg,#ff5fa2,#f7b84b)">📢</div>`)).join('')}
+ if(!S.friends.length)h+=`<div class="hint">Найди людей кнопкой 👥 и добавь в друзья — появятся личные чаты.</div>`;
+ return h;
+}
+function sideHTML(){
+ return`<aside class="side"><div class="top">
+  <div class="me" data-a="profile" title="Профиль">${avEl(me,'sm')}</div>
+  <div class="brand">Quik</div><div class="sp"></div>
+  <button class="ib" data-a="people" title="Люди">👥${S.incoming.length?'<i class="dot"></i>':''}</button>
+  <button class="ib" data-a="newch" title="Новый канал">📢</button>
+  <button class="ib" data-a="events" title="События">📅</button>
+  <button class="ib" data-a="dino" title="Динозаврик">🦖</button>
+  <button class="ib" data-a="support" title="Поддержка">🛟</button>${me&&(me.role==='owner'||me.role==='admin')?'<button class="ib" data-a="panel" title="Панель">⚙️</button>':''}
+ </div>
+ <div class="sbox"><input class="search" placeholder="Поиск" value="${esc(S.q)}" data-in="q"></div>
+ <div class="list" id="list">${listHTML()}</div></aside>`;
+}
+function bodyHTML(){
+ let h='',last='';
+ const dayH=t=>{const d=dayL(t);if(d===last)return'';last=d;return`<div class="day">${d}</div>`};
+ if(S.cur.type==='channel'){
+  S.posts.forEach(p=>{
+   const canDel=p.author_id===me.id||isStaff();
+   h+=dayH(p.created_at)+`<div class="post">${canDel?`<button class="del" data-a="delpost" data-id="${p.id}" title="Удалить">🗑</button>`:''}<h4>${esc(p.title)}</h4>${p.body?`<div class="ptxt">${esc(p.body)}</div>`:''}<div class="pm">${esc(nameOf(p.author))} ${roleB(p.author)} · ${tm(p.created_at)}</div></div>`;
+  });
+ }else{
+  S.msgs.forEach(m=>{
+   const mine=m.sender_id===me.id;
+   const canDel=mine||(isStaff()&&!m.recipient_id);
+   h+=dayH(m.created_at)+`<div class="bub ${mine?'me':''}">${S.cur.type==='general'&&!mine?`<div class="who">${esc(nameOf(m.sender))}${roleB(m.sender)}</div>`:''}${esc(m.body)}<div class="tm">${canDel?`<button class="del" data-a="delmsg" data-id="${m.id}" title="Удалить">🗑</button>`:''}${tm(m.created_at)}</div></div>`;
+  });
+ }
+ return h||`<div class="hint">Пока пусто. Напиши первым 👋</div>`;
+}
+function paneHTML(){
+ if(!S.cur)return`<div class="empty-pane"><div class="mark">${MARK('gp')}</div><h2>Добро пожаловать в Quik</h2><p>Выбери чат слева или создай канал. Добавь друзей, чтобы писать им лично.</p><button class="btn" style="max-width:260px;margin:0 auto" data-a="people">👥 Найти людей</button></div>`;
+ const isCh=S.cur.type==='channel',ch=S.channels.find(c=>c.id===S.cur.id),canPost=isCh&&ch&&(ch.owner_id===me.id||isStaff());
+ const canMgmt=isCh&&ch&&(ch.owner_id===me.id||isStaff());
+ const fp=S.cur.type==='dm'?profileOf(S.cur.id):null;
+ const sub=S.cur.type==='general'?'Общий чат':S.cur.type==='dm'?'@'+(fp?fp.username:'личный чат'):(ch?.description||'Канал');
+ const av=S.cur.type==='general'?`<div class="av sm" style="background:linear-gradient(135deg,#7b61ff,#ff5fa2)">🌍</div>`:S.cur.type==='channel'?`<div class="av sm" style="background:linear-gradient(135deg,#ff5fa2,#f7b84b)">📢</div>`:avEl(fp||{username:S.cur.name},'sm');
+ const comp=isCh
+  ?(canPost?`<div class="cmp col"><input id="pt" class="ptitle" placeholder="Заголовок поста" value="${esc(S.pt)}" data-in="pt"><div class="row2"><textarea id="mt" rows="1" placeholder="Текст (необязательно)" data-in="mt">${esc(S.draft)}</textarea><button class="send" data-a="send">➤</button></div></div>`
+   :`<div class="cmp muted">Публиковать могут владелец канала и администрация</div>`)
+  :`<div class="cmp"><textarea id="mt" rows="1" placeholder="Сообщение" data-in="mt">${esc(S.draft)}</textarea><button class="send" data-a="send">➤</button></div>`;
+ return`<header class="chead"><button class="ib back" data-a="back">‹</button>${av}<div class="ct"><div class="cn">${esc(S.cur.name)}${roleB(fp)}</div><div class="cs">${esc(sub)}</div></div>${canMgmt&&S.cur.type==='channel'?`<button class="ib" data-a="delch" data-id="${ch.id}" title="Удалить канал">🗑</button>`:''}</header>
+ <div class="body" id="body">${bodyHTML()}</div>${comp}`;
+}
+const urow=(p,btns)=>`<div class="urow">${avEl(p,'sm')}<div class="meta"><div class="nm">${esc(nameOf(p))} ${roleB(p)}${p.banned?' <span class="rb" title="Заблокирован">🚫</span>':''}</div><div class="sub">@${esc(p.username)}</div></div>${btns}</div>`;
+function peopleHTML(){
+ const inc=S.incoming.length?`<div class="sec">Заявки в друзья</div>${S.incoming.map(f=>urow(f.p,`<button class="sm-b" data-a="accept" data-id="${f.fid}">Принять</button><button class="sm-g" data-a="unfr" data-id="${f.fid}">✕</button>`)).join('')}`:'';
+ const out=S.outgoing.length?`<div class="sec">Отправлено</div>${S.outgoing.map(f=>urow(f.p,`<button class="sm-g" data-a="unfr" data-id="${f.fid}">Отменить</button>`)).join('')}`:'';
+ const fr=`<div class="sec">Друзья · ${S.friends.length}</div>${S.friends.map(f=>urow(f.p,`<button class="sm-b" data-a="opendm" data-id="${f.p.id}">Написать</button><button class="sm-g" data-a="unfr" data-id="${f.fid}" title="Удалить">✕</button>`)).join('')||'<div class="hint">Пока никого. Найди людей ниже.</div>'}`;
+ return`<input class="search" placeholder="Найти по логину" value="${esc(S.pq)}" data-in="pq"><div id="found" style="margin-top:6px"></div>${inc}${out}${fr}`;
+}
+async function paintFound(){
+ const el=$('#found');if(!el)return;
+ const q=S.pq.replace(/[^a-zA-Z0-9_]/g,'');
+ if(q.length<2){el.innerHTML=S.pq?'<div class="hint">Введи минимум 2 символа</div>':'';return}
+ const data=(await val(sb.from('profiles').select('id,username,display_name,avatar,role,bio,banned').ilike('username',`%${q}%`).neq('id',me.id).limit(20)))||[];
+ const st=p=>{
+  if(S.friends.some(f=>f.p.id===p.id))return'<span class="sub">✓ в друзьях</span>';
+  const o=S.outgoing.find(f=>f.p.id===p.id);if(o)return`<button class="sm-g" data-a="unfr" data-id="${o.fid}">Отменить</button>`;
+  const i=S.incoming.find(f=>f.p.id===p.id);if(i)return`<button class="sm-b" data-a="accept" data-id="${i.fid}">Принять</button>`;
+  return`<button class="sm-b" data-a="addf" data-id="${p.id}">＋ Добавить</button>`;
+ };
+ const ban=p=>!['owner','admin'].includes(me.role)||(me.role==='admin'&&['owner','admin'].includes(p.role))?'':(p.banned?`<button class="sm-g" data-a="unban" data-id="${p.id}">Разбан</button>`:`<button class="sm-g" data-a="ban" data-id="${p.id}" style="color:#ff6b8a">🚫 Бан</button>`);
+ el.innerHTML=(data.length?'':'<div class="hint">Никого не нашли</div>')+data.map(p=>urow(p,st(p)+ban(p))).join('');
+}
+function profileHTML(){
+ const th=getTheme();
+ return`<div class="pcard">${avEl(me,'lg')}<div><div class="nm">${esc(nameOf(me))} ${roleB(me)}</div><div class="sub">@${esc(me.username)} · ${RN[me.role]||'пользователь'}</div></div></div>
+ <div class="sec" style="padding-left:0">Аватар</div><div class="avs">${AV.map(a=>`<button class="avb ${me.avatar===a?'on':''}" data-a="setav" data-v="${a}">${a}</button>`).join('')}</div>
+ <label class="sm-b" style="display:inline-block;margin:10px 0 4px;cursor:pointer">📷 Загрузить свою картинку (до 2 МБ)<input id="avf" type="file" accept="image/*" hidden></label>
+ <label class="lbl">Имя<input id="pn" class="field-i" value="${esc(me.display_name||'')}" maxlength="40"></label>
+ <label class="lbl">О себе<textarea id="pb" class="field-i" maxlength="200" rows="2">${esc(me.bio||'')}</textarea></label>
+ <div style="height:8px"></div><button class="btn" data-a="saveprof">Сохранить профиль</button>
+ <div class="sec" style="padding-left:0">Тема</div>
+ <div class="seg">${[['dark','🌙 Тёмная'],['light','☀️ Светлая'],['neon','💚 Неон']].map(t=>`<button class="${th===t[0]?'on':''}" data-a="theme" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>
+ <div class="sec" style="padding-left:0">Пароль</div>
+ <input id="np" class="field-i" type="password" placeholder="Новый пароль (от 6 символов)">
+ <button class="btn g" data-a="chpw">Сменить пароль</button>
+ <div class="sec" style="padding-left:0">Подарочный код</div>
+ <div class="row2"><input id="gc" class="field-i" placeholder="Введите код" maxlength="20" style="margin:0;text-transform:uppercase"><button class="sm-b" data-a="redeem" style="padding:12px 16px">Активировать</button></div>
+ <p class="hint" style="padding:8px 0 0;text-align:left">Баланс: ${me.coins||0} монет</p>
+ <a class="sm-b" href="apps.html" style="display:inline-block;text-decoration:none;margin-top:4px">🔌 Войти через Quik на моём сайте</a><div style="height:14px"></div><button class="btn danger" data-a="logout">Выйти из аккаунта</button>`;
+}
+const newchHTML=()=>`<label class="lbl">Название<input id="cn" class="field-i" maxlength="40" placeholder="Например: Новости клуба"></label>
+ <label class="lbl">Описание<input id="cd" class="field-i" maxlength="200" placeholder="О чём канал"></label>
+ <div style="height:8px"></div><button class="btn" data-a="mkch">Создать канал</button>
+ <p class="hint" style="padding:12px 0 0">Ты станешь владельцем: публиковать посты смогут владелец и администрация.</p>`;
+function modalHTML(){
+ if(!S.modal)return'';
+ const t={people:'Люди',profile:'Профиль и настройки',newch:'Новый канал'}[S.modal];
+ const b=S.modal==='people'?peopleHTML():S.modal==='profile'?profileHTML():newchHTML();
+ return`<div class="mbg" data-a="closebg"><div class="modal"><div class="mh"><span>${t}</span><button class="ib" data-a="close">✕</button></div>${b}</div></div>`;
+}
+function paintBody(force){
+ const b=$('#body');if(!b)return;
+ const near=b.scrollHeight-b.scrollTop-b.clientHeight<140;
+ b.innerHTML=bodyHTML();
+ if(force||near)b.scrollTop=b.scrollHeight;
+}
+function render(){
+ applyTheme();
+ const mt=$('#mt'),pt=$('#pt');if(mt)S.draft=mt.value;if(pt)S.pt=pt.value;
+ if(!me){$('#app').innerHTML=authHTML();return}
+ $('#app').innerHTML=`<div class="app ${S.cur?'open':''}">${sideHTML()}<main class="pane">${paneHTML()}</main></div>${modalHTML()}`;
+ const b=$('#body');if(b)b.scrollTop=b.scrollHeight;
+ if(S.modal==='people')paintFound();
+}
+
+/* ============ ACTIONS ============ */
+async function act(a,el,id,v){
+ switch(a){
+  case 'submit': return submit();
+  case 'am': S.am=v;S.aerr='';return render();
+  case 'open': S.modal=null;return openChat(el.dataset.t,id,el.dataset.n);
+  case 'back': S.cur=null;return render();
+  case 'send': return sendMsg();
+  case 'people': S.modal='people';return render();
+  case 'newch': S.modal='newch';return render();
+  case 'profile': S.modal='profile';return render();
+  case 'support': location.href='support.html';return;
+  case 'events': location.href='events.html';return;
+  case 'dino': location.href='dino.html';return;
+  case 'panel': location.href='owner.html';return;
+  case 'close': S.modal=null;return render();
+  case 'closebg': if(el.matches('.mbg')){S.modal=null;return render()}return;
+  case 'addf':{
+   const inc=S.incoming.find(f=>f.p.id===id);
+   if(inc)return act('accept',el,inc.fid);
+   const{error}=await sb.from('friendships').insert({requester:me.id,addressee:id});
+   if(error)throw error;
+   toast('Заявка отправлена');await loadSocial();return render();
+  }
+  case 'accept':{
+   const{error}=await sb.from('friendships').update({status:'accepted'}).eq('id',id);
+   if(error)throw error;
+   toast('Вы теперь друзья');await loadSocial();return render();
+  }
+  case 'unfr':{
+   if(!confirm('Удалить из друзей или отменить заявку?'))return;
+   const{error}=await sb.from('friendships').delete().eq('id',id);
+   if(error)throw error;
+   await loadSocial();return render();
+  }
+  case 'opendm':{
+   const f=S.friends.find(x=>x.p.id===id);if(!f)return;
+   S.modal=null;return openChat('dm',id,nameOf(f.p));
+  }
+  case 'mkch':{
+   const name=($('#cn').value||'').trim(),description=($('#cd').value||'').trim();
+   if(name.length<2)return toast('Название — минимум 2 символа');
+   const data=await val(sb.from('channels').insert({name,description,owner_id:me.id}).select().single());
+   S.modal=null;await loadChannels();
+   return openChat('channel',data.id,data.name);
+  }
+  case 'delch':{
+   if(!confirm('Удалить канал вместе с постами?'))return;
+   const{error}=await sb.from('channels').delete().eq('id',id);
+   if(error)throw error;
+   S.cur=null;await loadChannels();return render();
+  }
+  case 'delmsg':{
+   if(!confirm('Удалить сообщение?'))return;
+   const{error}=await sb.from('messages').delete().eq('id',id);
+   if(error)throw error;
+   await loadCur();return paintBody();
+  }
+  case 'delpost':{
+   if(!confirm('Удалить пост?'))return;
+   const{error}=await sb.from('channel_posts').delete().eq('id',id);
+   if(error)throw error;
+   await loadCur();return paintBody();
+  }
+  case 'ban':
+  case 'unban':{
+   if(!['owner','admin'].includes(me.role))return;
+   const{error}=await sb.from('profiles').update({banned:a==='ban'}).eq('id',id);
+   if(error)throw error;
+   toast(a==='ban'?'Пользователь заблокирован':'Пользователь разблокирован');
+   return render();
+  }
+  case 'setav':{
+   const{error}=await sb.from('profiles').update({avatar:v}).eq('id',me.id);
+   if(error)throw error;
+   await loadMe(me.id);return render();
+  }
+  case 'theme': localStorage.quik_th=v;return render();
+  case 'redeem':{
+   const code=($('#gc').value||'').trim();
+   if(!code)return toast('Введите код');
+   const{data,error}=await sb.rpc('redeem_gift_code',{p_code:code});
+   if(error)throw error;
+   await loadMe(me.id);toast(`Код активирован! Баланс: ${data} монет`);return render();
+  }
+  case 'saveprof':{
+   const dn=($('#pn').value||'').trim().slice(0,40)||me.username,bio=($('#pb').value||'').slice(0,200);
+   const{error}=await sb.from('profiles').update({display_name:dn,bio}).eq('id',me.id);
+   if(error)throw error;
+   await loadMe(me.id);toast('Профиль сохранён');return render();
+  }
+  case 'chpw':{
+   const p=$('#np').value;
+   if(p.length<6)return toast('Пароль минимум 6 символов');
+   const{error}=await sb.auth.updateUser({password:p});
+   if(error)throw error;
+   $('#np').value='';toast('Пароль изменён');return;
+  }
+  case 'logout': S.modal=null;S.cur=null;await sb.auth.signOut();return;
+ }
+}
+async function uploadAvatar(file){
+  if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type))throw new Error('Загрузите PNG, JPG, WebP или GIF');
+  if(file.size>2*1024*1024)throw new Error('Картинка больше 2 МБ');
+  const ext=file.type.split('/')[1].replace('jpeg','jpg');
+  const path=`${me.id}/${Date.now()}.${ext}`;
+  const{error}=await sb.storage.from('avatars').upload(path,file,{contentType:file.type,upsert:false});
+  if(error)throw error;
+  const url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+  const{error:e2}=await sb.from('profiles').update({avatar:url}).eq('id',me.id);
+  if(e2)throw e2;
+  await loadMe(me.id);toast('Картинка установлена');render();
+}
+document.addEventListener('change',async e=>{
+ if(e.target.id!=='avf')return;
+ const f=e.target.files[0];if(!f)return;
+ try{await uploadAvatar(f)}catch(err){toast(err.message||ru(err))}
+});
+document.addEventListener('click',async e=>{
+ const el=e.target.closest('[data-a]');if(!el)return;
+ if(el.dataset.a==='closebg'&&e.target!==el)return;
+ try{await act(el.dataset.a,el,el.dataset.id,el.dataset.v)}catch(err){toast(ru(err))}
+});
+document.addEventListener('input',e=>{
+ const k=e.target.dataset.in;if(!k)return;const v=e.target.value;
+ if(k==='au')S.au=v;
+ else if(k==='ap')S.ap=v;
+ else if(k==='q'){S.q=v;const l=$('#list');if(l)l.innerHTML=listHTML()}
+ else if(k==='pq'){S.pq=v;clearTimeout(pqT);pqT=setTimeout(()=>paintFound().catch(()=>{}),250)}
+ else if(k==='mt')S.draft=v;
+ else if(k==='pt')S.pt=v;
+});
+document.addEventListener('keydown',e=>{
+ if(e.target.id==='mt'&&e.key==='Enter'&&!e.shiftKey&&!/Android|iPhone/i.test(navigator.userAgent)){e.preventDefault();sendMsg().catch(err=>toast(ru(err)))}
+ if(e.target.dataset&&e.target.dataset.in==='ap'&&e.key==='Enter'&&!me)submit();
+ if(e.key==='Escape'&&S.modal){S.modal=null;render()}
+});
+render();
+</script>
+</body></html>
