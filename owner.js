@@ -20,7 +20,7 @@ function giftsHTML(){
 function spacesHTML(){
   const base=location.origin;
   const rows=O.spaces.map(s=>{
-    const url=`${base}/${s.slug}`;
+    const url=`${siteBase()}space.html?s=${encodeURIComponent(s.slug)}`;
     return `<div class="adm-row"><div class="meta"><div class="nm">${esc(s.name)}</div><div class="sub">${esc(s.slug)}.quick · владелец @${esc(s.owner?.username||'?')}</div><div class="sub" style="word-break:break-all">${esc(url)}</div></div><button class="sm-g" data-a="copysp" data-v="${esc(url)}">Копировать</button><button class="sm-g" data-a="delsp" data-id="${s.id}" style="color:#ff6b8a">🗑</button></div>`;
   }).join('');
   return `<div class="adm-row" style="gap:8px">

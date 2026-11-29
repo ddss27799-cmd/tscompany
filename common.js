@@ -38,3 +38,9 @@ function toast(m){const d=document.createElement('div');d.className='toast';d.te
 const getTheme=()=>localStorage.quik_th||'dark';
 function applyTheme(){document.documentElement.dataset.t=getTheme()}
 
+
+/* ============ НАГРУЗКА ============ */
+/* Склеивает частые события realtime в один запрос к базе (экономит Supabase) */
+const debounce=(f,ms=300)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}};
+/* Базовый адрес сайта (работает и в корне Netlify, и в подпапке GitHub Pages) */
+const siteBase=()=>location.origin+location.pathname.replace(/\/[^/]*$/,'/');

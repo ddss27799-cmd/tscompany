@@ -1,4 +1,4 @@
-const C='quik-v6',F=['./','index.html','support.html','owner.html','reset.html','dino.html','events.html','connect.html','apps.html','space.html','style.css','common.js','support.js','owner.js','reset.js','dino.js','events.js','connect.js','apps.js','space.js','icon.svg','manifest.json'];
+const C='quik-v11',F=['./','index.html','support.html','owner.html','reset.html','dino.html','events.html','connect.html','apps.html','tokens.html','space.html','404.html','style.css','common.js','support.js','owner.js','reset.js','dino.js','events.js','connect.js','apps.js','tokens.html','tokens.js','space.js','call.js','404.html','icon.svg','manifest.json'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

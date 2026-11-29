@@ -3,6 +3,7 @@
 const SP={slug:'',sp:null,me:null,member:false,isOwner:false,members:[],msgs:[],draft:'',panel:false,
   urls:{},file:null,previewURL:'',busy:false};
 const MAX_IMG=5*1024*1024;
+const reloadMsgs=debounce(()=>{if(SP.sp)loadMsgs().then(()=>paintBody()).catch(()=>{})},300);
 const show=h=>{$('#app').innerHTML=h};
 const card=(t,x,b)=>`<div class="authwrap"><div class="card2"><div style="width:76px;margin:0 auto 8px">${MARK('sm')}</div><div class="logoS" style="font-size:28px">${t}</div><p class="sub2">${x}</p>${b||''}</div></div>`;
 const loginBtn=()=>`<a class="btn" href="index.html?next=${encodeURIComponent('space.html?s='+encodeURIComponent(SP.slug))}">Войти через Quik</a>`;
@@ -21,8 +22,8 @@ function slugFromURL(){
   return /^[a-z0-9][a-z0-9-]{2,29}$/.test(s)?s:'';
 }
 /* показываем честный адрес: тот, по которому открыта страница */
-const shownAddr=s=>location.hostname.endsWith('.quick')?`${s.slug}.quick`:`${location.host}/${s.slug}`;
-const linkOf=s=>location.hostname.endsWith('.quick')?location.origin+'/':`${location.origin}/${s.slug}`;
+const shownAddr=s=>location.hostname.endsWith('.quick')?`${s.slug}.quick`:`${location.host}${location.pathname.replace(/\/[^/]*$/,'/')}?s=${s.slug}`;
+const linkOf=s=>`${siteBase()}space.html?s=${encodeURIComponent(s.slug)}`;
 
 /* ---------- данные ---------- */
 async function loadMsgs(){
@@ -122,6 +123,7 @@ function mainHTML(){
     <button class="ib" data-a="call" title="Звонок">📞<span id="callbadge" class="badge"></span></button>
     <button class="ib" data-a="copy" title="Скопировать ссылку">🔗</button>
     <button class="ib" data-a="panel" title="Участники">👥</button></header>
+  <div id="callslot">${typeof bannerHTML==='function'?bannerHTML():''}</div>
   <div class="body" id="body">${bodyHTML()}</div>
   ${composerHTML()}
   ${SP.panel?panelHTML():''}
@@ -249,7 +251,7 @@ async function refreshAll(){
 function startRT(){
   sb.channel('space-live')
     .on('postgres_changes',{event:'*',schema:'public',table:'space_messages'},()=>{
-      if(SP.sp)loadMsgs().then(()=>paintBody()).catch(()=>{});
+      reloadMsgs();
     })
     .on('postgres_changes',{event:'*',schema:'public',table:'space_members'},()=>{refreshAll().catch(()=>{})})
     .on('postgres_changes',{event:'*',schema:'public',table:'spaces'},()=>{refreshAll().catch(()=>{})})

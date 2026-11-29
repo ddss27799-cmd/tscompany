@@ -65,6 +65,7 @@ document.addEventListener('click',async e=>{
   }catch(err){toast(ru(err))}
 });
 
-sb.channel('events-live').on('postgres_changes',{event:'*',schema:'public',table:'event_signups'},()=>load().then(paint).catch(()=>{})).on('postgres_changes',{event:'*',schema:'public',table:'events'},()=>load().then(paint).catch(()=>{})).subscribe();
+const evReload=debounce(()=>load().then(paint).catch(()=>{}),400);
+sb.channel('events-live').on('postgres_changes',{event:'*',schema:'public',table:'event_signups'},evReload).on('postgres_changes',{event:'*',schema:'public',table:'events'},evReload).subscribe();
 
 load().then(paint).catch(e=>toast(ru(e)));

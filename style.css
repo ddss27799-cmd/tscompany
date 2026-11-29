@@ -236,3 +236,141 @@ details summary::-webkit-details-marker{display:none}
 #callbox .ctl button.off{opacity:.55}
 #callbox .ctl .end{background:#e5384f;transform:rotate(135deg)}
 @media (max-width:760px){#callbox .tiles{grid-template-columns:1fr}}
+
+/* =====================================================================
+   ДИЗАЙН v9: единый стиль, стеклянные панели, анимации, адаптив
+   ===================================================================== */
+:root{
+  --glass:rgba(21,20,43,.82);
+  --ring:rgba(123,97,255,.45);
+  --grad:linear-gradient(135deg,#7b61ff,#ff5fa2);
+  --grad-soft:linear-gradient(135deg,rgba(123,97,255,.18),rgba(255,95,162,.14));
+  --lift:0 14px 40px rgba(0,0,0,.35);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+[data-t=light]{--glass:rgba(255,255,255,.86);--ring:rgba(123,97,255,.35);--lift:0 14px 40px rgba(26,26,64,.14);--grad-soft:linear-gradient(135deg,rgba(123,97,255,.10),rgba(255,95,162,.08))}
+[data-t=neon]{--glass:rgba(7,16,26,.85);--ring:rgba(0,255,195,.4);--grad:linear-gradient(135deg,#00ffc3,#00b3ff);--lift:0 0 30px rgba(0,255,195,.25)}
+
+/* фон: мягкое свечение, а не плоский цвет */
+body{background:radial-gradient(900px 520px at 8% -8%,rgba(123,97,255,.16),transparent 60%),radial-gradient(760px 520px at 100% 110%,rgba(255,95,162,.12),transparent 60%),var(--bg);background-attachment:fixed}
+
+/* стеклянные панели */
+.side,.topbar,.chead,.cmp,.pend,.callbar{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
+.side{border-right:1px solid var(--bd)}
+.chead,.topbar{border-bottom:1px solid var(--bd)}
+.cmp{border-top:1px solid var(--bd)}
+
+/* поиск и поля */
+.search,.field-i{box-shadow:inset 0 0 0 1px var(--bd);transition:box-shadow .2s var(--ease),background .2s}
+.search:focus,.field-i:focus,.cmp textarea:focus{box-shadow:0 0 0 2px var(--ring)}
+.cmp textarea{box-shadow:inset 0 0 0 1px var(--bd)}
+
+/* список чатов: появление и мягкий отклик */
+.item{transition:background .2s var(--ease),transform .2s var(--ease),box-shadow .25s var(--ease)}
+.item:hover{transform:translateX(3px)}
+.item.on{background:var(--grad);box-shadow:0 10px 26px rgba(123,97,255,.35)}
+.list .item{animation:rise .42s var(--ease) backwards}
+.list .item:nth-child(2){animation-delay:.04s}
+.list .item:nth-child(3){animation-delay:.08s}
+.list .item:nth-child(4){animation-delay:.12s}
+.list .item:nth-child(5){animation-delay:.16s}
+.list .item:nth-child(6){animation-delay:.2s}
+.list .item:nth-child(n+7){animation-delay:.24s}
+.av{transition:transform .25s var(--ease),box-shadow .25s}
+.item:hover .av{transform:scale(1.06)}
+.sec{letter-spacing:.1em}
+
+/* сообщения: хвостики, мягкие тени, плавное появление */
+.bub{box-shadow:0 2px 10px rgba(0,0,0,.18);transition:transform .2s var(--ease)}
+.bub:not(.me){border:1px solid var(--bd)}
+.bub.me{background:var(--grad);box-shadow:0 8px 22px rgba(123,97,255,.32)}
+.day{backdrop-filter:blur(8px);border:1px solid var(--bd)}
+.body{scroll-behavior:smooth}
+.msg-img{transition:transform .3s var(--ease)}
+.msg-img:hover{transform:scale(1.01)}
+
+/* кнопки: отклик на нажатие */
+.btn,.sm-b,.sm-g,.ib,.send,.seg button,.avb{transition:transform .15s var(--ease),box-shadow .25s var(--ease),filter .2s,background .2s}
+.btn{box-shadow:0 8px 24px rgba(123,97,255,.32)}
+.btn:hover,.sm-b:hover,.send:hover{filter:brightness(1.08);box-shadow:0 10px 28px rgba(123,97,255,.4)}
+.ib:hover{background:var(--card)}
+.btn:active,.sm-b:active,.sm-g:active,.ib:active,.send:active,.avb:active{transform:scale(.95)}
+.btn:disabled{box-shadow:none}
+
+/* карточки */
+.card2{animation:rise .55s var(--ease) backwards;border:1px solid var(--bd)}
+.logoS{animation:pop .7s var(--ease) backwards}
+.ev{border:1px solid var(--bd);transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+.ev:hover{transform:translateY(-2px);box-shadow:var(--lift)}
+.adm-row{transition:background .2s}
+.adm-row:hover{background:var(--grad-soft);border-radius:12px}
+.page>*{animation:rise .5s var(--ease) backwards}
+.page>*:nth-child(2){animation-delay:.05s}
+.page>*:nth-child(3){animation-delay:.1s}
+.page>*:nth-child(n+4){animation-delay:.15s}
+pre.snip{border:1px solid var(--bd)}
+.secret{border:1px solid var(--bd)}
+
+/* модальные окна: мягкое появление, на телефоне — шторка снизу */
+.mbg{animation:fade .25s var(--ease)}
+.modal{animation:sheet .34s var(--ease);box-shadow:var(--lift)}
+@keyframes sheet{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(63,191,127,.6)}70%{box-shadow:0 0 0 10px rgba(63,191,127,0)}100%{box-shadow:0 0 0 0 rgba(63,191,127,0)}}
+
+/* приглашение в звонок */
+.callbar{display:flex;align-items:center;gap:12px;margin:12px 14px 0;padding:10px 14px;border-radius:18px;background:var(--grad-soft),var(--glass);border:1px solid var(--ring);animation:rise .35s var(--ease) backwards;box-shadow:var(--lift)}
+.callbar .meta{flex:1;min-width:0}
+.callbar .sub{font-size:13px}
+.pulse{width:11px;height:11px;border-radius:50%;background:#3fbf7f;flex:none;animation:ping 1.6s infinite}
+
+/* окно звонка */
+#callbox{animation:fade .3s var(--ease)}
+#callbox .tile{animation:pop .4s var(--ease) backwards;border:1px solid rgba(255,255,255,.06)}
+#callbox .ctl{padding:8px 0}
+#callbox .ctl button{transition:transform .2s var(--ease),background .2s;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+#callbox .ctl button:hover{transform:scale(1.07)}
+
+/* ---------- адаптив: телефоны ---------- */
+@media (max-width:760px){
+  .side .top{padding-bottom:6px}
+  .brand{font-size:24px}
+  .modal{border-radius:26px 26px 0 0;animation:sheet .32s var(--ease)}
+  .bub{max-width:86%;font-size:15.5px}
+  .body{padding:14px 12px}
+  .cmp{padding:10px 10px calc(10px + var(--safe-b))}
+  .cmp textarea{font-size:16px}
+  .callbar{margin:10px 10px 0}
+  .ev{margin:10px 0}
+  .auth-wrap,.authwrap{padding:16px}
+}
+/* ---------- адаптив: планшеты и ноутбуки ---------- */
+@media (min-width:761px) and (max-width:1100px){
+  .bub{max-width:72%}
+}
+/* ---------- широкие экраны ---------- */
+@media (min-width:1100px){
+  .side{width:340px}
+  .body{padding:22px 30px}
+  .cmp{padding:14px 24px}
+  .chead,.topbar{padding-left:22px;padding-right:22px}
+  .bub{max-width:min(62%,640px);font-size:15.5px}
+  .page{max-width:880px}
+}
+@media (min-width:1600px){
+  .side{width:380px}
+  .page{max-width:1000px}
+}
+/* ---------- тёмная/светлая/неон: контраст текста ---------- */
+[data-t=light] .bub:not(.me){background:#fff}
+[data-t=light] .item:hover{background:#f1f2fb}
+[data-t=light] .card2,[data-t=light] .ev{background:#fff}
+[data-t=light] .av{box-shadow:0 2px 10px rgba(26,26,64,.15)}
+
+@media (prefers-reduced-motion:reduce){
+  .list .item,.page>*,.card2,.ev,.modal,.bub,.callbar{animation:none!important}
+}
+
+/* меню профиля: быстрые ссылки (поддержка, панель) */
+.qlinks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.qlinks .sm-b{flex:1 1 auto;padding:10px 14px}

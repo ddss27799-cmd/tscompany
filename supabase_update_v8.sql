@@ -44,7 +44,7 @@ create policy "call parts read" on call_participants for select to authenticated
 create policy "call parts join" on call_participants for insert to authenticated
   with check (user_id = auth.uid() and is_space_member(space_id)
     and (select count(*) from call_participants c
-         where c.space_id = call_participants.space_id and c.last_seen > now() - interval '60 seconds') < 8);
+         where c.space_id = call_participants.space_id and c.last_seen > now() - interval '90 seconds') < 8);
 create policy "call parts update own" on call_participants for update to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "call parts leave" on call_participants for delete to authenticated

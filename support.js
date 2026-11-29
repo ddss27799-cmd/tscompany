@@ -108,6 +108,7 @@ async function act(a,el){
   }
 }
 
+const onChangeD=debounce(()=>onChange(),300);
 async function onChange(){
   try{
     await loadTickets();
@@ -118,8 +119,8 @@ async function onChange(){
 }
 function startRT(){
   rt=sb.channel('support-live')
-    .on('postgres_changes',{event:'*',schema:'public',table:'support_messages'},onChange)
-    .on('postgres_changes',{event:'*',schema:'public',table:'support_tickets'},onChange)
+    .on('postgres_changes',{event:'*',schema:'public',table:'support_messages'},onChangeD)
+    .on('postgres_changes',{event:'*',schema:'public',table:'support_tickets'},onChangeD)
     .subscribe();
 }
 

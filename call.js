@@ -37,11 +37,16 @@ function dropTile(id){const t=tileEl(id);if(t)t.remove()}
 function paintBadge(){
   const b=$('#callbadge');
   if(b)b.textContent=CALL.count?`${CALL.count}`:'';
+  const s=$('#callslot');if(s)s.innerHTML=bannerHTML();
+}
+function bannerHTML(){
+  if(CALL.on||!CALL.count)return'';
+  return `<div class="callbar"><span class="pulse"></span><div class="meta"><b>Идёт звонок</b><div class="sub">участников: ${CALL.count}</div></div><button class="sm-b" data-a="call">Присоединиться</button></div>`;
 }
 
 /* ---------- участники ---------- */
 async function fetchParticipants(){
-  const since=new Date(Date.now()-60000).toISOString();
+  const since=new Date(Date.now()-90000).toISOString();
   return (await val(sb.from('call_participants')
     .select('user_id,profile:profiles!user_id(username,display_name)')
     .eq('space_id',CALL.spaceId).gte('last_seen',since)))||[];
@@ -134,11 +139,11 @@ function watch(){
   if(CALL.watching||!SP.sp)return;
   CALL.watching=true;
   CALL.room=sb.channel('callroom-'+SP.sp.id)
-    .on('postgres_changes',{event:'*',schema:'public',table:'call_participants',filter:`space_id=eq.${SP.sp.id}`},()=>{
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'call_participants',filter:`space_id=eq.${SP.sp.id}`},()=>{
       if(CALL.on)syncParts().catch(()=>{});else countWatch();
     })
     .subscribe();
-  CALL.timers.push(setInterval(()=>{countWatch();if(CALL.on){heartbeat();syncParts().catch(()=>{})}},15000));
+  CALL.timers.push(setInterval(()=>{countWatch();if(CALL.on){heartbeat();syncParts().catch(()=>{})}},60000));
   countWatch();
 }
 function afterPaint(){paintBadge();if(CALL.on)paintCtl()}
@@ -166,7 +171,7 @@ async function join(){
   CALL.sig=sb.channel('sig-'+CALL.me)
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'call_signals',filter:`to_id=eq.${CALL.me}`},e=>{onSignal(e.new)})
     .subscribe();
-  CALL.timers.push(setInterval(()=>{heartbeat();syncParts().catch(()=>{})},15000));
+  CALL.timers.push(setInterval(()=>{heartbeat();syncParts().catch(()=>{})},30000));
   window.addEventListener('pagehide',unloadLeave);
   await syncParts();
   paintCtl();

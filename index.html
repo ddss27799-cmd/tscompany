@@ -94,23 +94,26 @@ function authHTML(){
 }
 
 /* ============ REALTIME ============ */
+const reloadCur=debounce(async()=>{try{await loadCur();paintBody()}catch(e){}},250);
+const reloadSocial=debounce(async()=>{try{await loadSocial();render()}catch(e){}},400);
+const reloadChannels=debounce(async()=>{try{await loadChannels();render()}catch(e){}},400);
 function startRT(){
  stopRT();
  chan=sb.channel('quik-live')
   .on('postgres_changes',{event:'*',schema:'public',table:'messages'},async p=>{
    const n=p.new||{};
    const inThis=S.cur&&S.cur.type!=='channel'&&(S.cur.type==='general'?!n.recipient_id:(n.sender_id===S.cur.id||n.recipient_id===S.cur.id));
-   if(inThis||p.eventType==='DELETE'){if(S.cur&&S.cur.type!=='channel'){await loadCur();paintBody()}}
+   if(inThis||p.eventType==='DELETE'){if(S.cur&&S.cur.type!=='channel')reloadCur()}
    else if(p.eventType==='INSERT'&&n.sender_id!==me?.id)toast('💬 Новое сообщение');
   })
   .on('postgres_changes',{event:'*',schema:'public',table:'channel_posts'},async()=>{
-   if(S.cur&&S.cur.type==='channel'){await loadCur();paintBody()}
+   if(S.cur&&S.cur.type==='channel')reloadCur();
   })
   .on('postgres_changes',{event:'*',schema:'public',table:'friendships'},async()=>{
-   try{await loadSocial();render()}catch(e){}
+   reloadSocial();
   })
   .on('postgres_changes',{event:'*',schema:'public',table:'channels'},async()=>{
-   try{await loadChannels();render()}catch(e){}
+   reloadChannels();
   })
   .subscribe();
 }
@@ -184,7 +187,7 @@ function sideHTML(){
   <button class="ib" data-a="newch" title="Новый канал">📢</button>
   <button class="ib" data-a="events" title="События">📅</button>
   <button class="ib" data-a="dino" title="Динозаврик">🦖</button>
-  <button class="ib" data-a="support" title="Поддержка">🛟</button>${me&&(me.role==='owner'||me.role==='admin')?'<button class="ib" data-a="panel" title="Панель">⚙️</button>':''}
+
  </div>
  <div class="sbox"><input class="search" placeholder="Поиск" value="${esc(S.q)}" data-in="q"></div>
  <div class="list" id="list">${listHTML()}</div></aside>`;
@@ -243,7 +246,7 @@ async function paintFound(){
 }
 function profileHTML(){
  const th=getTheme();
- return`<div class="pcard">${avEl(me,'lg')}<div><div class="nm">${esc(nameOf(me))} ${roleB(me)}</div><div class="sub">@${esc(me.username)} · ${RN[me.role]||'пользователь'}</div></div></div>
+ return`<div class="qlinks"><button class="sm-b" data-a="support">🛟 Поддержка</button><a class="sm-b" href="tokens.html" style="text-decoration:none;display:inline-block">🔑 API-токены</a>${me.role==='owner'||me.role==='admin'?'<button class="sm-b" data-a="panel">⚙️ Панель администрации</button>':''}</div><div class="pcard">${avEl(me,'lg')}<div><div class="nm">${esc(nameOf(me))} ${roleB(me)}</div><div class="sub">@${esc(me.username)} · ${RN[me.role]||'пользователь'}</div></div></div>
  <div class="sec" style="padding-left:0">Аватар</div><div class="avs">${AV.map(a=>`<button class="avb ${me.avatar===a?'on':''}" data-a="setav" data-v="${a}">${a}</button>`).join('')}</div>
  <label class="sm-b" style="display:inline-block;margin:10px 0 4px;cursor:pointer">📷 Загрузить свою картинку (до 2 МБ)<input id="avf" type="file" accept="image/*" hidden></label>
  <label class="lbl">Имя<input id="pn" class="field-i" value="${esc(me.display_name||'')}" maxlength="40"></label>
