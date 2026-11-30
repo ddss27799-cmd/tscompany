@@ -374,3 +374,77 @@ pre.snip{border:1px solid var(--bd)}
 /* меню профиля: быстрые ссылки (поддержка, панель) */
 .qlinks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .qlinks .sm-b{flex:1 1 auto;padding:10px 14px}
+
+/* =====================================================================
+   ТЕМЫ МЕССЕНДЖЕРА (v10): новый год, пасха, хэллоуин
+   ===================================================================== */
+/* общие слои: декор под сообщениями, контент поверх */
+.space-wrap .chead,.space-wrap .body,.space-wrap .cmp,.space-wrap #callslot,.space-wrap .pend{position:relative;z-index:1}
+.deco{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.deco i{position:absolute;top:-40px;font-style:normal;font-size:20px;opacity:.5;animation-name:fall;animation-timing-function:linear;animation-iteration-count:infinite}
+.deco i::before{content:var(--e)}
+@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(110vh) rotate(360deg)}}
+
+/* Новый год */
+.space-wrap.th-newyear{--bg:#0b1f33;--card:#132c47;--side:#10253d;--glass:rgba(16,37,61,.86);--grad:linear-gradient(135deg,#e53935,#43a047);--ring:rgba(229,57,53,.5);--tx:#f5fbff;--mut:#9fc0d8;--in:#1a3a5a;--bd:rgba(255,255,255,.1);--grad-soft:linear-gradient(135deg,rgba(229,57,53,.2),rgba(67,160,71,.18));background:radial-gradient(700px 400px at 50% -10%,rgba(255,255,255,.08),transparent 70%),var(--bg)}
+/* Пасха */
+.space-wrap.th-easter{--bg:#fdf6ec;--card:#ffffff;--side:#fff;--glass:rgba(255,255,255,.9);--grad:linear-gradient(135deg,#7cc6fe,#f9a8d4);--ring:rgba(124,198,254,.55);--tx:#3d2b4f;--mut:#8a7aa0;--in:#f1e8fb;--bd:rgba(61,43,79,.1);--grad-soft:linear-gradient(135deg,rgba(124,198,254,.22),rgba(249,168,212,.2));background:radial-gradient(600px 380px at 0% 0%,rgba(255,236,170,.5),transparent 70%),var(--bg)}
+.space-wrap.th-easter .bub:not(.me){background:#fff}
+/* Хэллоуин */
+.space-wrap.th-halloween{--bg:#140a1f;--card:#241233;--side:#1c0f2a;--glass:rgba(28,15,42,.9);--grad:linear-gradient(135deg,#ff7a18,#7b2cbf);--ring:rgba(255,122,24,.5);--tx:#fbeee0;--mut:#b59bc9;--in:#2e1842;--bd:rgba(255,255,255,.08);--grad-soft:linear-gradient(135deg,rgba(255,122,24,.18),rgba(123,44,191,.22));background:radial-gradient(600px 380px at 100% 0%,rgba(255,122,24,.16),transparent 70%),var(--bg)}
+
+/* адвент-календарь */
+.doors{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:6px 0 14px}
+.door{aspect-ratio:1;border-radius:14px;background:var(--in);color:var(--tx);font-weight:700;font-size:16px;display:grid;place-items:center;transition:transform .2s var(--ease),filter .2s,box-shadow .2s}
+.door:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.door.open{background:var(--grad);color:#fff;animation:pop .45s var(--ease) backwards}
+.door:disabled:not(.open){opacity:.4}
+.door:not(:disabled){box-shadow:0 0 0 2px var(--ring)}
+
+/* лукошко */
+.basket{font-size:64px;text-align:center;animation:wobble 2.6s ease-in-out infinite;margin:4px 0}
+@keyframes wobble{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+
+/* калейдоскоп */
+.space-wrap.th-halloween .btn{background:var(--grad);box-shadow:0 10px 26px rgba(255,122,24,.35)}
+.space-wrap.th-halloween .btn:disabled{opacity:.5;box-shadow:none}
+
+/* журнал наград */
+.log{font-size:13px;color:var(--mut);padding:6px 2px;border-bottom:1px solid var(--bd)}
+
+@media (prefers-reduced-motion:reduce){
+  .deco{display:none}
+  .basket,.door.open{animation:none}
+}
+
+/* =====================================================================
+   МАРКЕТПЛЕЙС и QUIK AUTHENTICATOR (v11)
+   ===================================================================== */
+.mtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.mtabs button{flex:1 1 auto;padding:10px 12px;border-radius:12px;background:var(--in);color:var(--tx);font-weight:600;transition:transform .15s var(--ease),background .2s}
+.mtabs button.on{background:var(--grad);color:#fff;box-shadow:0 8px 22px rgba(123,97,255,.3)}
+.mtabs button:active{transform:scale(.97)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.mcard{background:var(--card);border:1px solid var(--bd);border-radius:var(--r-lg,18px);padding:14px;display:flex;flex-direction:column;gap:6px;animation:rise .45s var(--ease) backwards;transition:transform .25s var(--ease),box-shadow .25s}
+.mcard:hover{transform:translateY(-3px);box-shadow:var(--lift)}
+.mi{font-size:44px;text-align:center;padding:12px 0;background:var(--grad-soft);border-radius:14px}
+.mt{font-weight:700;font-size:16px}
+.mp{color:#b9a8ff;font-weight:600}
+.md{margin:0;color:var(--mut);font-size:13px;line-height:1.45}
+.mcard .foot{margin-top:auto;display:flex;align-items:center;gap:8px;padding-top:8px}
+.icons{display:flex;flex-wrap:wrap;gap:6px}
+.ico input{position:absolute;opacity:0;pointer-events:none}
+.ico span{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--in);font-size:22px;cursor:pointer;transition:transform .15s var(--ease),box-shadow .2s}
+.ico input:checked+span{background:var(--grad);box-shadow:0 6px 16px rgba(123,97,255,.4);transform:scale(1.06)}
+.qrbox{background:#fff;border-radius:16px;padding:12px;display:grid;place-items:center}
+.qrbox svg{width:100%;max-width:260px;height:auto;display:block}
+
+/* Authenticator */
+.apage{max-width:520px;margin:0 auto}
+.aheader{display:flex;align-items:center;gap:12px;padding:6px 0 14px}
+.alogo{width:52px;height:52px;border-radius:16px;background:var(--grad);display:grid;place-items:center;font-size:26px;box-shadow:0 10px 26px rgba(123,97,255,.4);animation:pop .6s var(--ease) backwards}
+.atitle{font-weight:800;font-size:20px}
+.scanbox{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:55vh;margin:4px 0}
+.scanbox video{width:100%;height:100%;object-fit:cover;display:block}
+.scanbox .frame{position:absolute;inset:14%;border:2px solid rgba(255,255,255,.7);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.25);animation:pulseFrame 2s ease-in-out infinite}
+@keyframes pulseFrame{0%,100%{border-color:rgba(255,255,255,.5)}50%{border-color:#7b61ff}}
