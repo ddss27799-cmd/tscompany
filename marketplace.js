@@ -1,5 +1,5 @@
 /* Маркетплейс Quik: товары, заказы, QR для курьера. Оплата происходит вне Quik — при встрече. */
-const M={me:null,tab:'shop',listings:[],buy:[],sales:[],mine:[],events:[],modal:null,payload:null,seen:null};
+const M={me:null,isOwner:false,tab:'shop',listings:[],buy:[],sales:[],mine:[],events:[],modal:null,payload:null,seen:null};
 const ICONS=['📦','👕','📱','🎧','📚','🧸','🎮','⌚','🪴','🧁','🎨','🛴'];
 const STATUS={
   ordered:'Оформлен · ждём отправки',
@@ -41,7 +41,8 @@ function shopHTML(){
   if(!M.listings.length)return'<div class="hint">Товаров пока нет. Выставьте первый во вкладке «Мои товары».</div>';
   return `<div class="mgrid">${M.listings.map(l=>{
     const mine=l.seller_id===M.me.id;
-    const btn=mine?'<span class="sub">Ваш товар</span>':l.status==='reserved'?'<span class="sub">Заказан</span>':`<button class="sm-b" data-a="order" data-id="${l.id}">Оформить</button>`;
+    const canBuy=!mine||M.isOwner;
+    const btn=l.status==='reserved'?'<span class="sub">Заказан</span>':canBuy?`<button class="sm-b" data-a="order" data-id="${l.id}">${mine?'Купить свой':'Оформить'}</button>`:'<span class="sub">Ваш товар</span>';
     return `<div class="mcard"><div class="mi">${esc(l.icon)}</div><div class="mt">${esc(l.title)}</div>
       <div class="mp">${esc(l.price_text||'Цену уточняйте у продавца')}</div>
       ${l.description?`<p class="md">${esc(l.description)}</p>`:''}
@@ -192,6 +193,8 @@ async function init(){
     return location.replace('index.html?next='+encodeURIComponent(next));
   }
   M.me={id:session.user.id};
+  const pr=await val(sb.from('profiles').select('role').eq('id',session.user.id).maybeSingle());
+  M.isOwner=pr?.role==='owner';
   if(qr){
     await handleQR(qr);
     const p=M.payload;

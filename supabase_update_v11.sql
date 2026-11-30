@@ -114,7 +114,9 @@ declare uid uuid := market_me(); l market_listings%rowtype; code text; oid uuid;
 begin
   select * into l from market_listings where id = p_listing for update;
   if not found or l.status <> 'active' then raise exception 'Товар уже недоступен'; end if;
-  if l.seller_id = uid then raise exception 'Нельзя купить свой товар'; end if;
+  if l.seller_id = uid and not exists(select 1 from profiles where id = uid and role = 'owner') then
+    raise exception 'Нельзя купить свой товар';
+  end if;
   code := market_code();
   insert into market_orders (listing_id, buyer_id, seller_id, title, price_text, buyer_code_hash)
     values (l.id, uid, l.seller_id, l.title, l.price_text, quik_hash(code))
