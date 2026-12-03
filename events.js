@@ -32,7 +32,7 @@ function eventHTML(ev){
 }
 function paint(){
   const list=E.events.map(eventHTML).join('')||'<div class="hint">Событий пока нет</div>';
-  $('#app').innerHTML=`<div class="page-wrap"><header class="topbar"><a class="ib" href="index.html" title="В чаты">‹</a><div class="brand">События</div><div class="sp"></div>${E.me?`<span class="sub">@${esc(E.me.username)}</span>`:''}</header>
+  $('#app').innerHTML=`<div class="page-wrap"><header class="topbar"><a class="ib" href="index.html" title="В чаты">‹</a><div class="brand">${qBrand('events')}События</div><div class="sp"></div>${E.me?`<span class="sub">@${esc(E.me.username)}</span>`:''}</header>
   <div class="page">${formHTML()}${list}</div></div>`;
 }
 

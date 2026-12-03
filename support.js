@@ -60,7 +60,7 @@ function emptyHTML(){
 function pageHTML(){
   const cur=P.tickets.find(t=>t.id===P.cur);
   const list=P.staff?`<aside class="tlist" id="tlist">${listHTML()}</aside>`:'';
-  return`<div class="page-wrap"><header class="topbar"><a class="ib" href="index.html" title="В чаты">‹</a><div class="brand">Поддержка</div><div class="sp"></div>${P.staff?'<span class="sub">панель сотрудников</span>':''}</header>
+  return`<div class="page-wrap"><header class="topbar"><a class="ib" href="index.html" title="В чаты">‹</a><div class="brand">${qBrand('support')}Поддержка</div><div class="sp"></div>${P.staff?'<span class="sub">панель сотрудников</span>':''}</header>
   <div class="sup ${P.staff?'staff':''} ${cur?'open':''}">${list}<section class="tview">${cur?chatHTML(cur):emptyHTML()}</section></div></div>`;
 }
 function paint(){

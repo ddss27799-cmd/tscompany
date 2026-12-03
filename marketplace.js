@@ -105,7 +105,7 @@ function qrSVG(text){
 }
 function paint(){
   const body={shop:shopHTML,buy:buyHTML,sales:salesHTML,mine:mineHTML}[M.tab]();
-  $('#app').innerHTML=`<div class="page-wrap"><header class="topbar"><a class="ib" href="index.html" title="В чаты">‹</a><div class="brand">Маркетплейс</div><div class="sp"></div></header>
+  $('#app').innerHTML=`<div class="page-wrap"><header class="topbar"><a class="ib" href="index.html" title="В чаты">‹</a><div class="brand">${qBrand('market')}Маркетплейс</div><div class="sp"></div></header>
     <div class="page">${tabsHTML()}${eventsHTML()}${body}</div>${modalHTML()}</div>`;
 }
 

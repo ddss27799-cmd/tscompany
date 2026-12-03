@@ -49,7 +49,7 @@ function shopHTML(){
   }).join('');
 }
 function pageHTML(){
-  return`<div class="page-wrap"><header class="topbar"><a class="ib" href="index.html" title="В чаты">‹</a><div class="brand">Динозаврик</div><div class="sp"></div><span class="sub" id="hud">${hudText()}</span></header>
+  return`<div class="page-wrap"><header class="topbar"><a class="ib" href="index.html" title="В чаты">‹</a><div class="brand">${qBrand('dino')}Динозаврик</div><div class="sp"></div><span class="sub" id="hud">${hudText()}</span></header>
   <div class="page">
     <div class="game-box">
       <canvas id="game" width="${W}" height="${H}" aria-label="Игра: прыгайте через кактусы и пригибайтесь от птеродактилей"></canvas>

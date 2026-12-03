@@ -2,7 +2,7 @@
    Отдельная сессия (не мешает входу в Quik). */
 const AUTH=supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{storageKey:'quik-authenticator',persistSession:true,autoRefreshToken:true}});
 const A={me:null,qrTok:'',order:null,stream:null,raf:null,timer:null,msg:''};
-const brand=`<div class="aheader"><div class="alogo">🔐</div><div><div class="atitle">Quik Authenticator</div><div class="sub">Подтверждение выдачи заказа</div></div></div>`;
+const brand=`<div class="aheader"><div class="alogo">${qIcon('auth',44)}</div><div><div class="atitle">Quik Authenticator</div><div class="sub">Подтверждение выдачи заказа</div></div></div>`;
 
 function setApp(h){$('#app').innerHTML=`<div class="page-wrap"><div class="page apage">${brand}${h}</div></div>`}
 

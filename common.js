@@ -44,3 +44,26 @@ function applyTheme(){document.documentElement.dataset.t=getTheme()}
 const debounce=(f,ms=300)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}};
 /* Базовый адрес сайта (работает и в корне Netlify, и в подпапке GitHub Pages) */
 const siteBase=()=>location.origin+location.pathname.replace(/\/[^/]*$/,'/');
+
+/* ============ ИКОНКИ ПРИЛОЖЕНИЙ ============ */
+/* У каждого приложения свой цвет и свой символ. Используются в меню, в шапках и в списке «Приложения». */
+const QAPPS = {
+  events:  { name: 'События',          d: 'Записи на мероприятия',     c: ['#ff8a3d', '#ffc04d'], href: 'events.html',      g: '<rect x="4" y="5" width="16" height="15" rx="3" fill="none" stroke="#fff" stroke-width="2"/><path d="M4 10h16M9 3v4M15 3v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' },
+  dino:    { name: 'Динозаврик',       d: 'Раннер и лидерборд',        c: ['#2fbf71', '#7ae0a1'], href: 'dino.html',        g: '<path d="M5 13c0-4 3-7 7-7h3l2-2v4c1 1 1 3 0 4l-1 6h-2l-1-4h-3l-1 4H7l1-5c-2 0-3-.5-3-1z" fill="#fff"/><circle cx="15.5" cy="9.5" r="1" fill="#2fbf71"/>' },
+  market:  { name: 'Маркетплейс',      d: 'Покупки и продажи',         c: ['#ff5fa2', '#ff9ccc'], href: 'marketplace.html', g: '<path d="M5 8h14l-1 12H6L5 8z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 016 0v2" fill="none" stroke="#fff" stroke-width="2"/>' },
+  invite:  { name: 'Quik Invite',      d: 'Приглашения с тортом',      c: ['#e0566b', '#f7a1b0'], href: 'invite.html',      g: '<rect x="5" y="12" width="14" height="7" rx="1.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M5 15.5h14" stroke="#fff" stroke-width="2"/><path d="M12 5v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' },
+  auth:    { name: 'Authenticator',    d: 'Выдача заказов курьером',   c: ['#3aa0ff', '#8fd0ff'], href: 'authenticator.html', g: '<path d="M12 3l7 3v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' },
+  tokens:  { name: 'API-токены',       d: 'Доступ к данным из кода',   c: ['#8a8fa3', '#c9cde0'], href: 'tokens.html',      g: '<circle cx="8" cy="12" r="3.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M11.5 12H20M17 12v3M20 12v2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' },
+  support: { name: 'Поддержка',        d: 'Обращения к команде',       c: ['#20b2aa', '#7fe3dc'], href: 'support.html',     g: '<path d="M5 14v-2a7 7 0 0114 0v2" fill="none" stroke="#fff" stroke-width="2"/><rect x="4" y="13" width="4" height="6" rx="1.5" fill="#fff"/><rect x="16" y="13" width="4" height="6" rx="1.5" fill="#fff"/>' },
+  quikid:  { name: 'Войти через Quik', d: 'Подключить свой сайт',      c: ['#7b61ff', '#ff5fa2'], href: 'apps.html',        g: '<circle cx="11" cy="11" r="6" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M15.5 15.5L20 20" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>' },
+  panel:   { name: 'Панель',           d: 'Администрация Quik',        c: ['#f5b82e', '#ffe08a'], href: 'owner.html',       g: '<path d="M4 17L3 8l5 4 4-6 4 6 5-4-1 9H4z" fill="#fff"/>' },
+};
+/* Иконка приложения: цветной квадрат со своим символом */
+function qIcon(key, size = 40) {
+  const a = QAPPS[key] || QAPPS.quikid;
+  return `<span class="qa-ic" style="--s:${size}px;background:linear-gradient(135deg,${a.c[0]},${a.c[1]})" aria-hidden="true"><svg viewBox="0 0 24 24">${a.g}</svg></span>`;
+}
+/* Заголовок приложения: иконка + название */
+const qBrand = key => `<span class="qb-ic">${qIcon(key, 28)}</span>`;
+/* Знак Quik для кнопки входа */
+const QMARK = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M15.5 15.5L20 20" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`;

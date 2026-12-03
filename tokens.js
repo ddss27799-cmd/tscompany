@@ -43,7 +43,7 @@ function tokHTML(t){
 }
 function paint(){
   const active=T.list.filter(t=>!t.revoked).length;
-  $('#app').innerHTML=`<div class="page-wrap"><header class="topbar"><a class="ib" href="index.html" title="В чаты">‹</a><div class="brand">API-токены</div><div class="sp"></div></header>
+  $('#app').innerHTML=`<div class="page-wrap"><header class="topbar"><a class="ib" href="index.html" title="В чаты">‹</a><div class="brand">${qBrand('tokens')}API-токены</div><div class="sp"></div></header>
   <div class="page">
     <p class="hint" style="text-align:left;padding:0 0 6px">Токен нужен скриптам и ботам, которые пишут и читают сообщения от вашего имени. Он не даёт войти в аккаунт и не меняет пароль, роли или настройки. Храните его как пароль.</p>
     ${createdHTML()}

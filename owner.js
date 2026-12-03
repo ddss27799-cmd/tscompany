@@ -64,7 +64,7 @@ function logHTML(){
 }
 function paint(){
   const isOwner=O.me.role==='owner';
-  $('#app').innerHTML=`<div class="page-wrap"><header class="topbar"><a class="ib" href="index.html" title="В чаты">‹</a><div class="brand">Панель</div><div class="sp"></div><span class="sub">${RN[O.me.role]}</span></header>
+  $('#app').innerHTML=`<div class="page-wrap"><header class="topbar"><a class="ib" href="index.html" title="В чаты">‹</a><div class="brand">${qBrand('panel')}Панель</div><div class="sp"></div><span class="sub">${RN[O.me.role]}</span></header>
   <div class="page">
     <div class="sec" style="padding-left:0">Пользователи</div>
     <input class="search" placeholder="Поиск по логину" value="${esc(O.q)}" data-in="uq">

@@ -185,8 +185,8 @@ function sideHTML(){
   <div class="brand">Quik</div><div class="sp"></div>
   <button class="ib" data-a="people" title="Люди">👥${S.incoming.length?'<i class="dot"></i>':''}</button>
   <button class="ib" data-a="newch" title="Новый канал">📢</button>
-  <button class="ib" data-a="events" title="События">📅</button>
-  <button class="ib" data-a="dino" title="Динозаврик">🦖</button>
+  <button class="ib" data-a="events" title="События">${qIcon('events',26)}</button>
+  <button class="ib" data-a="dino" title="Динозаврик">${qIcon('dino',26)}</button>
 
  </div>
  <div class="sbox"><input class="search" placeholder="Поиск" value="${esc(S.q)}" data-in="q"></div>
@@ -244,9 +244,14 @@ async function paintFound(){
  const ban=p=>!['owner','admin'].includes(me.role)||(me.role==='admin'&&['owner','admin'].includes(p.role))?'':(p.banned?`<button class="sm-g" data-a="unban" data-id="${p.id}">Разбан</button>`:`<button class="sm-g" data-a="ban" data-id="${p.id}" style="color:#ff6b8a">🚫 Бан</button>`);
  el.innerHTML=(data.length?'':'<div class="hint">Никого не нашли</div>')+data.map(p=>urow(p,st(p)+ban(p))).join('');
 }
+function qLauncher(me){
+ const keys=['support','events','dino','market','invite','auth','tokens','quikid'];
+ if(me.role==='owner'||me.role==='admin')keys.push('panel');
+ return`<div class="sec" style="padding-left:0">Приложения</div><div class="qa-grid">${keys.map(k=>{const a=QAPPS[k];return`<a class="qa-tile" href="${a.href}">${qIcon(k,38)}<span><b>${a.name}</b><small>${a.d}</small></span></a>`}).join('')}</div>`;
+}
 function profileHTML(){
  const th=getTheme();
- return`<div class="qlinks"><button class="sm-b" data-a="support">🛟 Поддержка</button><a class="sm-b" href="tokens.html" style="text-decoration:none;display:inline-block">🔑 API-токены</a><a class="sm-b" href="marketplace.html" style="text-decoration:none;display:inline-block">🛒 Маркетплейс</a><a class="sm-b" href="authenticator.html" style="text-decoration:none;display:inline-block">🔐 Quik Authenticator</a>${me.role==='owner'||me.role==='admin'?'<button class="sm-b" data-a="panel">⚙️ Панель администрации</button>':''}</div><div class="pcard">${avEl(me,'lg')}<div><div class="nm">${esc(nameOf(me))} ${roleB(me)}</div><div class="sub">@${esc(me.username)} · ${RN[me.role]||'пользователь'}</div></div></div>
+ return`${qLauncher(me)}<div class="pcard">${avEl(me,'lg')}<div><div class="nm">${esc(nameOf(me))} ${roleB(me)}</div><div class="sub">@${esc(me.username)} · ${RN[me.role]||'пользователь'}</div></div></div>
  <div class="sec" style="padding-left:0">Аватар</div><div class="avs">${AV.map(a=>`<button class="avb ${me.avatar===a?'on':''}" data-a="setav" data-v="${a}">${a}</button>`).join('')}</div>
  <label class="sm-b" style="display:inline-block;margin:10px 0 4px;cursor:pointer">📷 Загрузить свою картинку (до 2 МБ)<input id="avf" type="file" accept="image/*" hidden></label>
  <label class="lbl">Имя<input id="pn" class="field-i" value="${esc(me.display_name||'')}" maxlength="40"></label>
