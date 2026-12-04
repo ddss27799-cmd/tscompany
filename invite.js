@@ -41,11 +41,7 @@ async function load() {
 }
 
 function loginView() {
-  return `<div class="authwrap"><div class="card2">
-    <div class="logoS" style="font-size:28px">Quik Invite</div>
-    <p class="sub2">Создавай приглашения с тортом и свечами. Войди через Quik, чтобы начать.</p>
-    <a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:16px" href="index.html?next=invite.html">Войти через Quik</a>
-  </div></div>`;
+  return loginGateHTML('invite', 'Quik Invite', 'Создавай приглашения с тортом и свечами. Войдите, чтобы начать.');
 }
 
 function formHTML(item) {

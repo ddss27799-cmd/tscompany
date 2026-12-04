@@ -1,0 +1,310 @@
+/* ==========================================================
+   Quik · новое оформление (v18)
+   Подключается после style.css. Меняет цвета, формы, карточки
+   и раскладку под телефоны, планшеты и компьютеры.
+   ========================================================== */
+
+/* ---------- 1. Цвета и размеры ---------- */
+:root {
+  --bg: #0a0917;
+  --side: #110f25;
+  --card: #18163a;
+  --in: #211e47;
+  --tx: #f4f3ff;
+  --mut: #9b99c7;
+  --bd: rgba(255, 255, 255, .08);
+  --acc1: #8b6cff;
+  --acc2: #ff5fa2;
+  --grad: linear-gradient(135deg, #8b6cff 0%, #ff5fa2 100%);
+  --ring: rgba(139, 108, 255, .45);
+  --shadow: 0 18px 50px -20px rgba(0, 0, 0, .65);
+  --r-xl: 24px;
+  --r-lg: 18px;
+  --r-md: 14px;
+  --r-sm: 11px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --touch: 44px;
+}
+[data-t=light] {
+  --bg: #f1effa;
+  --side: #ffffff;
+  --card: #ffffff;
+  --in: #f0eef9;
+  --tx: #16142d;
+  --mut: #6c6a8f;
+  --bd: rgba(22, 20, 45, .08);
+  --ring: rgba(139, 108, 255, .35);
+  --shadow: 0 18px 44px -22px rgba(40, 36, 98, .28);
+}
+[data-t=neon] {
+  --bg: #02070b;
+  --side: #061019;
+  --card: #0a1a24;
+  --in: #0d2230;
+  --tx: #d9fff4;
+  --mut: #5fa597;
+  --bd: rgba(0, 255, 195, .18);
+  --acc1: #00ffc3;
+  --acc2: #00b3ff;
+  --grad: linear-gradient(135deg, #00ffc3, #00b3ff);
+  --ring: rgba(0, 255, 195, .4);
+  --shadow: 0 0 34px -10px rgba(0, 255, 195, .35);
+}
+
+/* ---------- 2. База ---------- */
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: -.005em;
+  background: var(--bg);
+}
+h1, h2, h3 { letter-spacing: -.02em; }
+::selection { background: rgba(139, 108, 255, .35); }
+:focus-visible { outline: 2px solid var(--acc1); outline-offset: 2px; border-radius: 6px; }
+a { color: inherit; }
+
+/* ---------- 3. Кнопки ---------- */
+.btn {
+  border-radius: var(--r-md);
+  padding: 14px 18px;
+  font-weight: 650;
+  font-size: 15px;
+  box-shadow: 0 12px 28px -14px rgba(139, 108, 255, .9);
+  transition: transform .15s var(--ease), filter .2s, box-shadow .2s;
+}
+.btn:hover { filter: brightness(1.07); box-shadow: 0 16px 34px -14px rgba(139, 108, 255, 1); }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .55; cursor: default; filter: none; }
+.btn.g { background: var(--in); color: var(--tx); box-shadow: none; border: 1px solid var(--bd); }
+.sm-b, .sm-g {
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: var(--r-sm);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform .15s var(--ease), background .2s, filter .2s;
+}
+.sm-b:active, .sm-g:active, .ib:active { transform: scale(.94); }
+.sm-g { background: var(--in); color: var(--tx); border: 1px solid var(--bd); }
+.ib {
+  border-radius: var(--r-md);
+  transition: transform .15s var(--ease), background .2s;
+}
+.ib:hover { background: color-mix(in srgb, var(--in) 80%, var(--acc1) 20%); }
+
+/* ---------- 4. Поля ---------- */
+.field-i, .search, .cmp textarea {
+  border-radius: var(--r-md);
+  border: 1px solid var(--bd);
+  background: var(--in);
+  font-size: 16px; /* iOS не увеличивает страницу при фокусе */
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.field-i:focus, .search:focus {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 4px var(--ring);
+  background: var(--card);
+}
+.lbl { font-size: 13px; color: var(--mut); font-weight: 600; }
+.search { border-radius: 999px; padding: 11px 16px; }
+
+/* ---------- 5. Карточки и страницы ---------- */
+.ev, .card2 {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow);
+}
+.ev { padding: 20px; margin-bottom: 14px; }
+.ev h3 { font-size: 17px; margin: 0 0 12px; font-weight: 700; }
+.page { max-width: 980px; margin: 0 auto; width: 100%; padding: 22px 18px 48px; }
+.page h2 { font-size: 24px; font-weight: 800; margin: 4px 0 8px; }
+.sec { padding: 22px 4px 8px; letter-spacing: .1em; }
+.hint { color: var(--mut); }
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  min-height: 62px;
+  padding: 10px 16px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  border-bottom: 1px solid var(--bd);
+  gap: 12px;
+}
+.topbar .brand { font-size: 18px; }
+.topbar .ib { width: 40px; height: 40px; }
+
+/* ---------- 6. Боковая колонка чатов ---------- */
+.side {
+  width: clamp(290px, 27vw, 360px);
+  background: var(--side);
+  border-right: 1px solid var(--bd);
+}
+.top { flex-wrap: nowrap; padding: 14px 14px 8px; gap: 10px; }
+.top .brand { font-size: 22px; }
+.top .me { border-radius: 50%; box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--acc1); }
+.top .ib { width: 40px; height: 40px; background: var(--in); }
+.quick {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 2px 12px 10px;
+}
+.quick .qk {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  width: auto;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 18px;
+  padding: 0;
+}
+.quick .qk span { font-size: 11px; font-weight: 600; color: var(--mut); letter-spacing: 0; line-height: 1; }
+.quick .qk .qa-ic { --s: 22px; }
+.quick .dot { top: 8px; right: 14px; }
+.item {
+  margin: 2px 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-lg);
+  transition: background .18s var(--ease), transform .18s var(--ease);
+}
+.item:hover { background: var(--in); }
+.item:active { transform: scale(.985); }
+.item.on { background: var(--grad); box-shadow: 0 12px 26px -16px var(--acc1); }
+.av { box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .6); }
+
+/* ---------- 7. Правая часть и сообщения ---------- */
+.pane { background: var(--bg); }
+.bub { border-radius: 20px; box-shadow: 0 1px 2px rgba(0, 0, 0, .15); }
+.cmp {
+  border-radius: 999px;
+  background: var(--in);
+  border: 1px solid var(--bd);
+  padding: 6px 6px 6px 16px;
+}
+.cmp textarea { background: transparent; border: 0; box-shadow: none; }
+.cmp textarea:focus { box-shadow: none; background: transparent; }
+
+/* ---------- 8. Главная: плитки приложений ---------- */
+.home-hero { padding: 22px 4px 6px; }
+.home-hero h1 {
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 850;
+  background: linear-gradient(90deg, var(--tx), color-mix(in srgb, var(--tx) 70%, var(--acc1)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.home-hero p { font-size: 15px; }
+.home-grid { gap: 12px; margin: 18px 0 22px; }
+.home-grid .qa-tile {
+  position: relative;
+  overflow: hidden;
+  padding: 18px;
+  border-radius: var(--r-xl);
+  background: var(--card);
+  border: 1px solid var(--bd);
+  box-shadow: var(--shadow);
+  align-items: center;
+}
+.home-grid .qa-tile::after {
+  content: "";
+  position: absolute;
+  inset: auto -30% -60% auto;
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(139, 108, 255, .22), transparent 70%);
+  pointer-events: none;
+}
+.home-grid .qa-tile .qa-ic { --s: 48px; }
+.home-grid .qa-tile b { font-size: 16px; font-weight: 700; }
+.home-grid .qa-tile small { font-size: 13px; margin-top: 3px; }
+.home-login { padding: 22px; }
+.qlogin { gap: 12px; }
+.qbtn.lg { height: 54px; font-size: 16px; box-shadow: 0 10px 26px -12px rgba(139, 108, 255, .7); }
+
+/* Логотип в шапке главной */
+.hb { display: flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 800; letter-spacing: -.4px; }
+.hb svg { width: 30px; height: 30px; flex: none; }
+
+/* ---------- 9. Экраны входа ---------- */
+.authwrap { padding: 24px; }
+.card2 { padding: 34px 30px; width: min(420px, 100%); }
+.logoS { font-size: 44px; }
+.sub2 { font-size: 15px; }
+.seg {
+  border-radius: 999px;
+  padding: 4px;
+  background: var(--in);
+  border: 1px solid var(--bd);
+}
+.seg button { border-radius: 999px; }
+
+/* ---------- 10. Раскладка под устройства ---------- */
+
+/* Телефон (до 640px): одна колонка, плитки парами, крупные касания */
+@media (max-width: 640px) {
+  body { font-size: 15px; }
+  .page { padding: 14px 14px 40px; }
+  .page h2 { font-size: 22px; }
+  .home-hero { padding: 14px 4px 2px; }
+  .home-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .home-grid .qa-tile { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 14px; border-radius: var(--r-lg); }
+  .home-grid .qa-tile .qa-ic { --s: 44px; }
+  .home-grid .qa-tile small { font-size: 12px; }
+  .home-login { padding: 18px; }
+  .card2 { padding: 26px 22px; border-radius: var(--r-xl); }
+  .side { width: 100%; }
+  .quick { grid-template-columns: repeat(4, 1fr); padding: 2px 10px 10px; }
+  .quick .qk { height: 60px; }
+  .item { margin: 2px 8px; }
+  .ev { padding: 16px; border-radius: var(--r-lg); }
+  .topbar { padding: 8px 12px; min-height: 58px; }
+  .btn { padding: 15px 18px; }
+}
+
+/* Планшет (641–1024px) */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .side { width: 300px; }
+  .home-grid { grid-template-columns: repeat(3, 1fr); }
+  .page { padding: 26px 24px 56px; }
+}
+
+/* Компьютер (от 1025px) */
+@media (min-width: 1025px) {
+  .home-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .page { padding: 30px 32px 64px; }
+}
+
+/* Широкий экран (от 1600px) */
+@media (min-width: 1600px) {
+  .side { width: 380px; }
+  .page { max-width: 1120px; }
+  .home-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* Касание пальцем: кнопки не меньше 44px */
+@media (pointer: coarse) {
+  .ib { min-width: var(--touch); min-height: var(--touch); }
+  .sm-b, .sm-g { min-height: var(--touch); }
+  .item { padding: 12px; }
+}
+
+/* Безопасные зоны (вырез, нижняя панель iPhone) */
+.topbar { padding-top: calc(8px + var(--safe-t)); }
+.page { padding-bottom: calc(40px + var(--safe-b)); }
+
+/* Меньше движения — меньше анимаций */
+@media (prefers-reduced-motion: reduce) {
+  .home-grid .qa-tile, .item, .btn, .sm-b, .sm-g, .ib { transition: none !important; }
+}
+
+/* Кнопка «назад» в шапке — это ссылка: без подчёркивания, крупнее */
+a.ib { text-decoration: none; font-size: 22px; line-height: 1; display: inline-grid; place-items: center; }

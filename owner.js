@@ -144,7 +144,7 @@ document.addEventListener('input',e=>{
 
 async function init(){
   const{data:{session}}=await sb.auth.getSession();
-  if(!session){location.replace('index.html');return}
+  if(!session){$('#app').innerHTML=loginGateHTML('panel','Панель Quik','Панель доступна владельцу и администрации. Войдите, чтобы продолжить.');return}
   const{data}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
   if(!data||!['owner','admin'].includes(data.role)){
     $('#app').innerHTML=`<div class="page-wrap"><div class="page"><h2>Нет доступа</h2><p class="hint">Панель доступна владельцу и администрации.</p><a class="btn" href="index.html">В чаты</a></div></div>`;

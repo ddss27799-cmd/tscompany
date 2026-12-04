@@ -94,7 +94,7 @@ document.addEventListener('click',async e=>{
 
 async function init(){
   const{data:{session}}=await sb.auth.getSession();
-  if(!session){location.replace('index.html?next='+encodeURIComponent('tokens.html'));return}
+  if(!session){$('#app').innerHTML=loginGateHTML('tokens','API-токены','Токены открывают доступ к данным из вашего кода. Войдите, чтобы управлять ими.');return}
   await loadList();paint();
 }
 init().catch(e=>toast(ru(e)));

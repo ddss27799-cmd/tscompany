@@ -24,7 +24,7 @@ function eventHTML(ev){
   const joined=E.mine.has(ev.id);
   const when=new Date(ev.starts_at).toLocaleString('ru',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
   let action;
-  if(!E.me)action=`<a class="sm-b" href="index.html?next=events.html" style="text-decoration:none">Войти через Quik, чтобы записаться</a>`;
+  if(!E.me)action=`<a class="sm-b" href="${quikLoginHref('events')}" style="text-decoration:none">Войти через Quik, чтобы записаться</a> <a class="sm-g" href="${passLoginHref()}" style="text-decoration:none">Логин и пароль</a>`;
   else if(joined)action=`<button class="sm-g" data-a="leave" data-id="${ev.id}">✓ Вы записаны · отменить</button>`;
   else action=`<button class="sm-b" data-a="join" data-id="${ev.id}">Записаться</button>`;
   const del=E.owner?`<button class="sm-g" data-a="delev" data-id="${ev.id}" style="color:#ff6b8a">🗑</button>`:'';

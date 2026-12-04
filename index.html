@@ -4,7 +4,8 @@
 <title>Quik</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
 <meta name="theme-color" content="#0d0c1d">
-<link rel="stylesheet" href="style.css"></head>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui.css"></head>
 <body>
 <div id="splash">
   <div class="sp-in">
@@ -90,6 +91,8 @@ function authHTML(){
  <input class="field-i" data-in="ap" type="password" placeholder="Пароль (от 6 символов)" value="${esc(S.ap)}" autocomplete="${S.am==='login'?'current-password':'new-password'}">
  <div class="err">${esc(S.aerr)}</div>
  <button class="btn" data-a="submit" ${S.busy?'disabled':''}>${S.busy?'Подождите…':S.am==='login'?'Войти':'Создать аккаунт'}</button>
+ <div class="qlogin-or">или</div>
+ ${loginOptionsHTML('chat', false)}
  </div></div>`;
 }
 
@@ -183,11 +186,13 @@ function sideHTML(){
  return`<aside class="side"><div class="top">
   <div class="me" data-a="profile" title="Профиль">${avEl(me,'sm')}</div>
   <div class="brand">Quik</div><div class="sp"></div>
-  <button class="ib" data-a="people" title="Люди">👥${S.incoming.length?'<i class="dot"></i>':''}</button>
-  <button class="ib" data-a="newch" title="Новый канал">📢</button>
-  <button class="ib" data-a="events" title="События">${qIcon('events',26)}</button>
-  <button class="ib" data-a="dino" title="Динозаврик">${qIcon('dino',26)}</button>
-
+  <button class="ib qapps-b" data-a="apps" title="Приложения"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="currentColor"><rect x="4" y="4" width="6" height="6" rx="1.6"/><rect x="14" y="4" width="6" height="6" rx="1.6"/><rect x="4" y="14" width="6" height="6" rx="1.6"/><rect x="14" y="14" width="6" height="6" rx="1.6"/></g></svg></button>
+ </div>
+ <div class="quick">
+  <button class="ib qk" data-a="people" title="Люди">👥<span>Люди</span>${S.incoming.length?'<i class="dot"></i>':''}</button>
+  <button class="ib qk" data-a="newch" title="Новый канал">📢<span>Канал</span></button>
+  <button class="ib qk" data-a="events" title="События">${qIcon('events',20)}<span>События</span></button>
+  <button class="ib qk" data-a="dino" title="Динозаврик">${qIcon('dino',20)}<span>Дино</span></button>
  </div>
  <div class="sbox"><input class="search" placeholder="Поиск" value="${esc(S.q)}" data-in="q"></div>
  <div class="list" id="list">${listHTML()}</div></aside>`;
@@ -244,10 +249,16 @@ async function paintFound(){
  const ban=p=>!['owner','admin'].includes(me.role)||(me.role==='admin'&&['owner','admin'].includes(p.role))?'':(p.banned?`<button class="sm-g" data-a="unban" data-id="${p.id}">Разбан</button>`:`<button class="sm-g" data-a="ban" data-id="${p.id}" style="color:#ff6b8a">🚫 Бан</button>`);
  el.innerHTML=(data.length?'':'<div class="hint">Никого не нашли</div>')+data.map(p=>urow(p,st(p)+ban(p))).join('');
 }
-function qLauncher(me){
+function qTiles(me){
  const keys=['support','events','dino','market','invite','auth','tokens','quikid'];
  if(me.role==='owner'||me.role==='admin')keys.push('panel');
- return`<div class="sec" style="padding-left:0">Приложения</div><div class="qa-grid">${keys.map(k=>{const a=QAPPS[k];return`<a class="qa-tile" href="${a.href}">${qIcon(k,38)}<span><b>${a.name}</b><small>${a.d}</small></span></a>`}).join('')}</div>`;
+ return keys.map(k=>{const a=QAPPS[k];return`<a class="qa-tile" href="${a.href}">${qIcon(k,38)}<span><b>${a.name}</b><small>${a.d}</small></span></a>`}).join('');
+}
+function qLauncher(me){
+ return`<div class="sec" style="padding-left:0">Приложения</div><div class="qa-grid">${qTiles(me)}</div>`;
+}
+function appsModalHTML(){
+ return`<div class="qa-grid">${qTiles(me)}</div>`;
 }
 function profileHTML(){
  const th=getTheme();
@@ -273,8 +284,8 @@ const newchHTML=()=>`<label class="lbl">Название<input id="cn" class="fi
  <p class="hint" style="padding:12px 0 0">Ты станешь владельцем: публиковать посты смогут владелец и администрация.</p>`;
 function modalHTML(){
  if(!S.modal)return'';
- const t={people:'Люди',profile:'Профиль и настройки',newch:'Новый канал'}[S.modal];
- const b=S.modal==='people'?peopleHTML():S.modal==='profile'?profileHTML():newchHTML();
+ const t={people:'Люди',profile:'Профиль и настройки',newch:'Новый канал',apps:'Приложения'}[S.modal];
+ const b=S.modal==='people'?peopleHTML():S.modal==='profile'?profileHTML():S.modal==='apps'?appsModalHTML():newchHTML();
  return`<div class="mbg" data-a="closebg"><div class="modal"><div class="mh"><span>${t}</span><button class="ib" data-a="close">✕</button></div>${b}</div></div>`;
 }
 function paintBody(force){
@@ -303,6 +314,7 @@ async function act(a,el,id,v){
   case 'people': S.modal='people';return render();
   case 'newch': S.modal='newch';return render();
   case 'profile': S.modal='profile';return render();
+  case 'apps': S.modal='apps';return render();
   case 'support': location.href='support.html';return;
   case 'events': location.href='events.html';return;
   case 'dino': location.href='dino.html';return;

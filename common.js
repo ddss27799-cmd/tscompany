@@ -48,6 +48,7 @@ const siteBase=()=>location.origin+location.pathname.replace(/\/[^/]*$/,'/');
 /* ============ ИКОНКИ ПРИЛОЖЕНИЙ ============ */
 /* У каждого приложения свой цвет и свой символ. Используются в меню, в шапках и в списке «Приложения». */
 const QAPPS = {
+  chat:    { name: 'Чаты',             d: 'Друзья, каналы и сообщения', c: ['#8f7bff', '#ff5fa2'], href: 'index.html',      g: '<path d="M4 6a2 2 0 012-2h12a2 2 0 012 2v8a2 2 0 01-2 2h-7l-4 3v-3H6a2 2 0 01-2-2V6z" fill="#fff"/>' },
   events:  { name: 'События',          d: 'Записи на мероприятия',     c: ['#ff8a3d', '#ffc04d'], href: 'events.html',      g: '<rect x="4" y="5" width="16" height="15" rx="3" fill="none" stroke="#fff" stroke-width="2"/><path d="M4 10h16M9 3v4M15 3v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' },
   dino:    { name: 'Динозаврик',       d: 'Раннер и лидерборд',        c: ['#2fbf71', '#7ae0a1'], href: 'dino.html',        g: '<path d="M5 13c0-4 3-7 7-7h3l2-2v4c1 1 1 3 0 4l-1 6h-2l-1-4h-3l-1 4H7l1-5c-2 0-3-.5-3-1z" fill="#fff"/><circle cx="15.5" cy="9.5" r="1" fill="#2fbf71"/>' },
   market:  { name: 'Маркетплейс',      d: 'Покупки и продажи',         c: ['#ff5fa2', '#ff9ccc'], href: 'marketplace.html', g: '<path d="M5 8h14l-1 12H6L5 8z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 016 0v2" fill="none" stroke="#fff" stroke-width="2"/>' },
@@ -67,3 +68,36 @@ function qIcon(key, size = 40) {
 const qBrand = key => `<span class="qb-ic">${qIcon(key, 28)}</span>`;
 /* Знак Quik для кнопки входа */
 const QMARK = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M15.5 15.5L20 20" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+
+/* ============ ВХОД В ПРИЛОЖЕНИЯ ============ */
+/* Названия экранов входа для страниц, которых нет в QAPPS */
+const QLOGIN_NAME = { chat: 'Чаты', space: 'Мессенджер', home: 'Quik' };
+const appName = k => (QAPPS[k] && QAPPS[k].name) || QLOGIN_NAME[k] || 'Quik';
+/* Текущая страница: после входа вернёмся сюда */
+const here = () => location.href.split('#')[0];
+/* «Войти через Quik»: экран Quik, после подтверждения возврат на эту же страницу */
+const quikLoginHref = (key, back = here()) => 'connect.html?app=' + encodeURIComponent(key) + '&r=' + encodeURIComponent(back);
+/* «Логин и пароль»: форма входа на главной, потом вернёт на эту страницу */
+const passLoginHref = () => {
+  const page = (location.pathname.split('/').pop() || 'index.html') + location.search;
+  return 'index.html?next=' + encodeURIComponent(page);
+};
+/* Две кнопки входа (withPass=false — только Quik) */
+function loginOptionsHTML(key, withPass = true) {
+  return `<div class="qlogin">
+    <a class="qbtn lg" href="${quikLoginHref(key)}"><span class="qbtn-mark">${QMARK}</span>Войти через Quik</a>
+    ${withPass ? `<a class="qlogin-p" href="${passLoginHref()}">Войти логином и паролем</a>` : ''}
+  </div>`;
+}
+/* Экран входа на всю страницу (для приложений без своей верстки) */
+function loginGateHTML(key, title, text) {
+  return `<div class="authwrap"><div class="card2 qcons">
+    <div class="qcons-top">
+      <div class="qcons-logo"><span class="qbtn-mark" style="width:44px;height:44px">${QMARK}</span></div>
+      <div class="qcons-title">${esc(title)}</div>
+    </div>
+    <p class="sub2" style="margin:10px 0 16px">${esc(text)}</p>
+    ${loginOptionsHTML(key)}
+  </div></div>`;
+}
+

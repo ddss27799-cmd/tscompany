@@ -189,8 +189,8 @@ async function init(){
   const{data:{session}}=await sb.auth.getSession();
   const qr=new URLSearchParams(location.search).get('qr');
   if(!session){
-    const next='marketplace.html'+(qr?'?qr='+encodeURIComponent(qr):'');
-    return location.replace('index.html?next='+encodeURIComponent(next));
+    $('#app').innerHTML=loginGateHTML('market','Маркетплейс','Покупки и продажи. Войдите, чтобы продолжить.');
+    return;
   }
   M.me={id:session.user.id};
   const pr=await val(sb.from('profiles').select('role').eq('id',session.user.id).maybeSingle());

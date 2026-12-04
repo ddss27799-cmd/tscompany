@@ -62,7 +62,7 @@ function pageHTML(){
   </div></div>`;
 }
 function loginPage(){
-  $('#app').innerHTML=`<div class="page-wrap"><div class="page"><h2>Нужен вход</h2><p class="hint">Войдите в аккаунт Quik, чтобы играть и попадать в лидерборд.</p><a class="btn" href="index.html?next=dino.html">Войти через Quik</a></div></div>`;
+  $('#app').innerHTML=loginGateHTML('dino','Динозаврик','Войдите, чтобы играть и попадать в лидерборд.');
 }
 function renderPage(){
   if(S.fresh)g=freshRun();

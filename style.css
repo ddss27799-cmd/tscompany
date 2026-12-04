@@ -492,3 +492,22 @@ pre.snip{border:1px solid var(--bd)}
 .qcons-btns{display:flex;gap:10px;margin-top:18px}
 .qcons-btns .btn{flex:1}
 .qcons-foot{font-size:12px;opacity:.6;margin-top:16px;text-align:center;line-height:1.4}
+
+/* Значок приложений рядом с аватаркой */
+.qapps-b{color:var(--text,inherit)}
+.qapps-b svg{display:block}
+
+/* ===== v18: вход в приложения и главная ===== */
+.qlogin{display:grid;gap:10px;justify-items:center;margin:6px 0 4px;width:100%}
+.qlogin .qbtn{width:100%;justify-content:center}
+.qlogin-p{font-size:14px;color:var(--mut);text-decoration:underline;padding:6px}
+.home-hero{padding:14px 4px 4px}
+.home-hero h1{font-size:28px;margin:0;font-weight:800;letter-spacing:-.5px}
+.home-hero p{margin:6px 0 0;color:var(--mut)}
+.home-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:14px 0}
+.home-grid .qa-tile{padding:16px;border-radius:20px}
+.home-grid .qa-tile b{font-size:16px}
+.home-acc{display:flex;align-items:center;gap:10px;margin-left:auto;min-width:0}
+.home-login{padding:18px}
+.qlogin-or{text-align:center;color:var(--mut);font-size:13px;margin:14px 0 4px}
+

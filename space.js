@@ -11,7 +11,7 @@ const SP={slug:'',sp:null,me:null,member:false,isOwner:false,isManager:false,mem
 const MAX_IMG=5*1024*1024;
 const show=h=>{$('#app').innerHTML=h};
 const card=(t,x,b)=>`<div class="authwrap"><div class="card2"><div style="width:76px;margin:0 auto 8px">${MARK('sm')}</div><div class="logoS" style="font-size:28px">${t}</div><p class="sub2">${x}</p>${b||''}</div></div>`;
-const loginBtn=()=>`<a class="btn" href="index.html?next=${encodeURIComponent('space.html?s='+encodeURIComponent(SP.slug))}">Войти через Quik</a>`;
+const loginBtn=()=>loginOptionsHTML('space');
 const reloadMsgs=debounce(()=>{if(SP.sp)loadMsgs().then(()=>paintBody()).catch(()=>{})},300);
 const reloadEvents=debounce(()=>{if(SP.sp)loadEvents().then(()=>{if(SP.modal==='event'||SP.modal==='settings')paint()}).catch(()=>{})},400);
 

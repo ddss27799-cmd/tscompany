@@ -20,7 +20,7 @@ function buttonCode(id) {
   var quikState = Array.from(crypto.getRandomValues(new Uint32Array(4))).map(function (n) { return n.toString(36); }).join('');
   sessionStorage.setItem('quik_state', quikState);
   document.getElementById('quik-login').href =
-    '${siteBase()}connect.html?c=${id}&s=' + encodeURIComponent(quikState);
+    '${siteBase()}connect.html?c=${id}&s=' + encodeURIComponent(quikState) + '&r=' + encodeURIComponent(location.href.split('#')[0]);
 </script>`;
 }
 
@@ -33,8 +33,8 @@ const SUPA_KEY = '${SUPA_KEY}';
 const CLIENT_ID = '${id}';
 const CLIENT_SECRET = process.env.QUIK_CLIENT_SECRET;
 
-// Вызывайте на адресе возврата: /quik-callback?code=...&state=...
-// state сравните с тем, что сохранили в сессии при нажатии кнопки.
+// После входа Quik вернёт пользователя на страницу, где стоит кнопка: ?code=...&state=...
+// Отправьте code и state на свой сервер (например, POST /quik-callback). state сравните с тем, что сохранили в сессии.
 async function quikUser(code) {
   const r = await fetch(SUPA_URL + '/rest/v1/rpc/quik_verify_code', {
     method: 'POST',
@@ -92,7 +92,6 @@ function kitHTML(a) {
 
 function appHTML(a) {
   return `<div class="ev"><h3>${esc(a.name)}</h3>
-    <div class="when">Адрес возврата: ${esc(a.redirect_uri)}</div>
     <div class="secret">client_id: ${esc(a.id)}</div>
     <div class="foot" style="margin-top:10px"><button class="sm-g" data-a="rotate" data-id="${a.id}" data-n="${esc(a.name)}">Новый секрет</button><span class="sp"></span><button class="sm-g" data-a="delapp" data-id="${a.id}" style="color:#ff6b8a">Удалить</button></div>
     ${kitHTML(a)}
@@ -106,8 +105,7 @@ function paint() {
     ${secretHTML()}
     <div class="sec" style="padding-left:0">Новое приложение</div>
     <label class="lbl">Название<input id="an" class="field-i" maxlength="60" placeholder="Например: Мой форум"></label>
-    <label class="lbl">Адрес возврата<input id="ar" class="field-i" placeholder="https://myforum.example.com/quik-callback"></label>
-    <p class="hint" style="text-align:left;padding:2px 0 8px">Только https:// (для разработки подойдёт http://localhost). Вернуть пользователя можно только на этот адрес.</p>
+    <p class="hint" style="text-align:left;padding:2px 0 8px">Адрес сайта не нужен. После входа пользователь вернётся на ту страницу, где стоит кнопка.</p>
     <div style="height:6px"></div><button class="btn" data-a="create">Создать приложение</button>
     <div class="sec" style="padding-left:0">Мои приложения · ${A.list.length} из 5</div>
     ${A.list.map(appHTML).join('') || '<div class="hint">Пока нет приложений</div>'}
@@ -121,8 +119,8 @@ document.addEventListener('click', async e => {
   const a = el.dataset.a, id = el.dataset.id;
   try {
     if (a === 'create') {
-      const name = ($('#an').value || '').trim(), redirect = ($('#ar').value || '').trim();
-      const rows = await val(sb.rpc('create_quik_app', { p_name: name, p_redirect: redirect }));
+      const name = ($('#an').value || '').trim();
+      const rows = await val(sb.rpc('create_quik_app', { p_name: name }));
       const r = rows[0];
       A.created = { id: r.client_id, secret: r.client_secret, name };
       toast('Приложение создано');
@@ -152,7 +150,7 @@ document.addEventListener('click', async e => {
 
 async function init() {
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) { location.replace('index.html?next=' + encodeURIComponent('apps.html')); return; }
+  if (!session) { $('#app').innerHTML = loginGateHTML('quikid', 'Войти через Quik', 'Войдите, чтобы создать приложение и получить кнопку для сайта.'); return; }
   await loadList(); paint();
 }
 init().catch(e => toast(ru(e)));

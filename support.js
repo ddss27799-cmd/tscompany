@@ -138,7 +138,7 @@ document.addEventListener('keydown',e=>{
 async function init(){
   P.me=await loadProfile();
   if(!P.me){
-    $('#app').innerHTML=`<div class="page-wrap"><div class="page"><h2>Нужен вход</h2><p class="hint">Войдите в аккаунт, чтобы написать в поддержку.</p><a class="btn" href="index.html">Перейти ко входу</a></div></div>`;
+    $('#app').innerHTML=loginGateHTML('support','Поддержка','Войдите, чтобы написать в поддержку.');
     return;
   }
   P.staff=STAFF.includes(P.me.role);
