@@ -251,6 +251,8 @@ async function paintFound(){
 }
 function qTiles(me){
  const keys=['support','events','dino','market','invite','auth','tokens','quikid'];
+ if(QuikBeta.isOn('builder'))keys.push('builder');
+ if(QuikBeta.isOn('store'))keys.push('store');
  if(me.role==='owner'||me.role==='admin')keys.push('panel');
  return keys.map(k=>{const a=QAPPS[k];return`<a class="qa-tile" href="${a.href}">${qIcon(k,38)}<span><b>${a.name}</b><small>${a.d}</small></span></a>`}).join('');
 }
@@ -275,6 +277,11 @@ function profileHTML(){
  <button class="btn g" data-a="chpw">Сменить пароль</button>
  <div class="sec" style="padding-left:0">Подарочный код</div>
  <div class="row2"><input id="gc" class="field-i" placeholder="Введите код" maxlength="20" style="margin:0;text-transform:uppercase"><button class="sm-b" data-a="redeem" style="padding:12px 16px">Активировать</button></div>
+  <!-- beta:start -->
+ <div class="sec" style="padding-left:0">Бета-тестирование</div>
+ <p class="hint" style="padding:0 0 6px;text-align:left">Новые функции до выкладывания. Появятся в меню приложений, когда вы их включите.</p>
+ ${QuikBeta.features.map(f=>`<button class="sm-g" style="display:flex;justify-content:space-between;align-items:center;width:100%;margin:4px 0" onclick="QuikBeta.toggle('${f.id}');render()"><span>${f.name}</span><b>${QuikBeta.isOn(f.id)?'Вкл':'Выкл'}</b></button>`).join('')}
+ <!-- beta:end -->
  <p class="hint" style="padding:8px 0 0;text-align:left">Баланс: ${me.coins||0} монет</p>
  <a class="sm-b" href="apps.html" style="display:inline-block;text-decoration:none;margin-top:4px">🔌 Войти через Quik на моём сайте</a><div style="height:14px"></div><button class="btn danger" data-a="logout">Выйти из аккаунта</button>`;
 }
@@ -443,4 +450,5 @@ document.addEventListener('keydown',e=>{
 });
 render();
 </script>
+<script src="beta.js"></script>
 </body></html>

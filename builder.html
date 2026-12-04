@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Конструктор ботов · Quik BETA</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#0d0c1d">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui.css">
+<style>
+  .topbar, .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 14px; }
+  .topbar .ttl { margin: 0; flex: 1; font-size: 18px; }
+  .nm-in { flex: 1; min-width: 160px; margin: 0; }
+  .toolbar .sp { flex: 1; }
+  .beta-tag { font-size: 11px; font-weight: 700; letter-spacing: .08em; padding: 3px 8px; border-radius: 999px;
+              background: var(--grad); color: #fff; vertical-align: middle; margin-left: 6px; }
+  .bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; padding: 4px 14px 24px; }
+  .bcard { background: var(--card); border: 1px solid var(--bd); border-radius: 16px; padding: 14px;
+           display: flex; flex-direction: column; gap: 6px; }
+  .bcard small { color: var(--mut); }
+  .cv { position: relative; margin: 0 14px; min-height: 420px; overflow: auto; border-radius: 18px;
+        border: 1px dashed var(--bd); background-color: var(--in);
+        background-image: radial-gradient(var(--bd) 1px, transparent 1px); background-size: 22px 22px; }
+  .lines { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .lines path { fill: none; stroke: #7b61ff; stroke-width: 2; opacity: .85; }
+  .blk { position: absolute; width: 270px; background: var(--card); border: 1px solid var(--bd); border-radius: 16px;
+         padding: 10px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px; }
+  .bh { display: flex; align-items: center; justify-content: space-between; cursor: grab; user-select: none; }
+  .bt { font-weight: 700; font-size: 13px; }
+  .bact { display: flex; gap: 4px; }
+  .bact button, .brow button { font-size: 12px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--bd);
+                               background: transparent; color: var(--mut); cursor: pointer; }
+  .in { position: absolute; left: -7px; top: 14px; width: 12px; height: 12px; border-radius: 50%; background: var(--acc, #7b61ff); }
+  .blk textarea, .blk select, .brow input { width: 100%; margin: 0; font: inherit; font-size: 13px; color: var(--tx);
+        background: var(--in); border: 1px solid var(--bd); border-radius: 10px; padding: 7px 9px; }
+  .blk textarea { resize: vertical; }
+  .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px !important; }
+  .brow { display: flex; align-items: center; gap: 6px; }
+  .brow input, .brow select { flex: 1; min-width: 0; }
+  .brow .arrow { color: var(--mut); font-size: 12px; white-space: nowrap; }
+  .port { width: 12px; height: 12px; border-radius: 50%; background: #7b61ff; flex: none; }
+  .upl { display: inline-block; font-size: 13px; color: var(--acc, #7b61ff); cursor: pointer; }
+  .hint { font-size: 12px; color: var(--mut); margin: 0; }
+  .err { color: #ff5fa2; min-height: 1em; padding: 0 16px; margin: 0; font-size: 13px; }
+  .pvh { display: flex; justify-content: space-between; align-items: center; margin: 14px 14px 6px; }
+  #prev { margin: 0 14px 24px; }
+  #pagewrap { margin: 10px 14px 0; }
+  .page-frame { width: 100%; height: 320px; border: 0; border-radius: 14px; background: #fff; }
+  .chat { background: var(--card); border: 1px solid var(--bd); border-radius: 14px; padding: 12px;
+          display: flex; flex-direction: column; gap: 8px; max-height: 50vh; overflow-y: auto; }
+  .msg { max-width: 85%; padding: 8px 12px; border-radius: 12px; white-space: pre-wrap; background: var(--in); align-self: flex-start; }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .btns button { font-size: 13px; padding: 6px 10px; border-radius: 10px; border: 1px solid #7b61ff; background: transparent; color: var(--tx); cursor: pointer; }
+  .btns button:hover { background: #7b61ff; color: #fff; }
+  .gate { padding: 40px 20px; text-align: center; }
+  .gate p { color: var(--mut); }
+  #status { font-size: 12px; color: var(--mut); padding: 0 16px; min-height: 1em; margin: 0; }
+</style>
+</head>
+<body class="plain">
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="common.js"></script>
+<script src="beta.js"></script>
+<script src="code_bot.js"></script>
+<script src="bot_runtime.js"></script>
+<script src="builder.js"></script>
+</body></html>

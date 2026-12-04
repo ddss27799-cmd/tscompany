@@ -30,6 +30,8 @@
     try {
       if (m.type === 'init') {
         new Function('bot', m.code)(bot);
+      } else if (m.type === 'exec') {
+        new Function('bot', m.code)(bot);
       } else if (m.type === 'msg') {
         const cmd = commandHandlers[String(m.text).toLowerCase()];
         if (cmd) { await cmd(m.text, m.callback); return; }
@@ -68,6 +70,10 @@
     document.body.appendChild(frame);
 
     return {
+      exec: function (code) {
+        const msg = { type: 'exec', code: String(code) };
+        if (ready) post(msg); else queue.push(msg);
+      },
       send: function (text, callback) {
         const msg = { type: 'msg', text: String(text), callback: callback };
         if (ready) post(msg); else queue.push(msg);

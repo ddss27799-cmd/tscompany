@@ -2,6 +2,7 @@
    Данные хранятся локально (localStorage этой страницы). */
 (function () {
   'use strict';
+  if (!QuikBeta.gate('store')) return;
 
   const KEY = 'quik_store_v1';
   const $ = (s) => document.querySelector(s);
