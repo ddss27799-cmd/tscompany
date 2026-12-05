@@ -96,3 +96,11 @@
 .ptab th:first-child,.ptab td:first-child{text-align:left;white-space:nowrap}
 .ptab th{color:var(--mut);font-weight:700}
 .ptab input[type=checkbox]{width:18px;height:18px;accent-color:#1fa15a;cursor:pointer}
+
+/* ---- Новогодняя игра: части, индекс, комбинатор, ёлка ---- */
+.ny-off{opacity:.45}
+.ny-st small{display:block}
+.ev.pick{border-color:#1fa15a;box-shadow:0 0 0 2px rgba(31,161,90,.35)}
+.gcard-img{width:64px;height:64px;object-fit:contain;flex:none}
+.ny-tree{font-size:110px;line-height:1;margin-top:4px}
+.ny-orn{font-size:22px;min-height:30px;letter-spacing:4px}

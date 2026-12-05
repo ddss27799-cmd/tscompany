@@ -58,7 +58,7 @@ function pageHTML(){
     <div class="ctrl"><button class="duck" id="duck">⬇ Пригнуться (зажмите)</button><button class="duck" data-a="pause">${S.paused?'▶ Продолжить':'⏸ Пауза'}</button></div>
     <p class="hint" style="padding:8px 0 0">Пробел, ↑ или тап по полю — прыжок. ↓ — пригнуться. P или Esc — пауза.</p>
     <div class="sec-t">Прокачки</div>${shopHTML()}
-    <div class="sec-t">Глобальный лидерборд</div><div id="board">${boardHTML()}</div>
+    <div class="sec-t">Лидерборд заморожен</div><p class="hint">Лидерборд динозаврика временно отключён. Призы за очки работают как раньше.</p><div id="board">${boardHTML()}</div>
   </div></div>`;
 }
 function loginPage(){

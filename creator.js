@@ -10,10 +10,11 @@ const PERMS = [
   ['rolls.grant', 'Роллы'],
   ['theme.set', 'Тема'],
 ];
-const CR = { data: null, busy: false };
+const CR = { data: null, busy: false, stage: 1 };
 
 async function load() {
   CR.data = await val(sb.rpc('creator_overview'));
+  CR.stage = (await val(sb.rpc('ny_state'))).stage;
   paint();
 }
 
@@ -93,11 +94,21 @@ function paint() {
       ${sec('Назначить свою роль', assignHTML())}
       ${sec('Создать NFT', nftFormHTML())}
       ${sec('Роллы', rollsFormHTML())}
+      ${sec('Части Новогодней игры', stageHTML())}
+      ${sec('Лидерборд динозаврика', dinoBoardHTML())}
       ${sec('Лидерборд новогодней игры', boardFormHTML())}
     </div></div>`;
   setDefaultDates();
 }
 
+function stageHTML() {
+  const names = { 1: 'Роллы', 2: 'Индекс и награды', 3: 'Комбинатор', 4: 'Ёлка' };
+  const btns = [1, 2, 3, 4].map(n => `<button class="${CR.stage === n ? 'sm-b' : 'sm-g'}" data-a="stage" data-n="${n}">${n}. ${names[n]}</button>`).join(' ');
+  return `<p class="hint" style="text-align:left">Сейчас открыта часть ${CR.stage}. Открытые части остаются доступны. Часть можно включить, когда нужно.</p><div style="display:flex;gap:8px;flex-wrap:wrap">${btns}</div>`;
+}
+function dinoBoardHTML() {
+  return `<p class="hint" style="text-align:left">Сейчас лидерборд заморожен. Включите его, чтобы игроки снова могли попадать в таблицу.</p><div style="display:flex;gap:8px"><button class="sm-g" data-a="dinoboard" data-f="1">Заморозить</button><button class="sm-b" data-a="dinoboard" data-f="0">Открыть</button></div>`;
+}
 function setDefaultDates() {
   const p2 = $('#sp2'), fr = $('#sfr');
   if (p2 && !p2.value) p2.value = '2026-12-12';
@@ -164,6 +175,12 @@ document.addEventListener('click', async e => {
     const p2 = $('#sp2').value, fr = $('#sfr').value;
     if (!p2 || !fr) return toast('Укажите обе даты');
     return run(() => val(sb.rpc('set_ny_schedule', { p_part2: p2, p_freeze: fr })), 'Даты сохранены');
+  }
+  if (a === 'stage') {
+    return run(() => val(sb.rpc('creator_set_ny_stage', { p_stage: parseInt(el.dataset.n, 10) })), `Открыта часть ${el.dataset.n}`);
+  }
+  if (a === 'dinoboard') {
+    return run(() => val(sb.rpc('creator_set_dino_board', { p_frozen: el.dataset.f === '1' })), el.dataset.f === '1' ? 'Лидерборд заморожен' : 'Лидерборд открыт');
   }
   if (a === 'resetlb') {
     if (!confirm('Обнулить лидерборд новогодней игры? Это нельзя отменить.')) return;
