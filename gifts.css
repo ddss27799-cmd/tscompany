@@ -1,7 +1,7 @@
 /* Открытие подарков: тряска → вспышка → лучи → карточка приза (в духе звёздных дропов) */
 .gf-overlay {
   position: fixed; inset: 0; z-index: 900; display: grid; place-items: center;
-  background: radial-gradient(circle at 50% 42%, #2a1b5e 0%, #0a0818 70%);
+  background: radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--tc, #9aa3b8) 55%, #000) 0%, #04050b 72%);
   opacity: 0; transition: opacity .25s ease; overflow: hidden; touch-action: manipulation;
 }
 .gf-overlay.in { opacity: 1; }
@@ -15,7 +15,7 @@
 .gf-stage { position: relative; width: min(92vw, 420px); min-height: 420px; display: grid; place-items: center; }
 .gf-rays {
   position: absolute; left: 50%; top: 42%; width: 620px; height: 620px; margin: -310px 0 0 -310px;
-  background: repeating-conic-gradient(from 0deg, #ffd76a33 0 8deg, transparent 8deg 22deg);
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--tc, #ffd76a) 42%, transparent) 0 8deg, transparent 8deg 22deg);
   border-radius: 50%; opacity: .35; animation: gf-spin 14s linear infinite; pointer-events: none;
   mask-image: radial-gradient(circle, #000 20%, transparent 65%); -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 65%);
 }
@@ -102,7 +102,7 @@
 /* Вспышка на весь экран при улучшении (не перехватывает нажатия) */
 .gf-flashbg {
   position: absolute; inset: 0; z-index: 5; pointer-events: none;
-  background: radial-gradient(circle at 50% 40%, #ffffff 0%, #ffd76acc 35%, transparent 72%);
+  background: radial-gradient(circle at 50% 40%, #ffffff 0%, var(--tc, #ffd76a) 38%, transparent 72%);
   animation: gf-flash .65s ease-out forwards;
 }
 @keyframes gf-flash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
@@ -115,6 +115,23 @@
   60% { transform: translate(3px, -2px); }
   100% { transform: translate(0, 0); }
 }
+
+/* Подпись редкости над коробкой: крупно, с обводкой, цвет ступени */
+.gf-tier {
+  position: absolute; left: 0; right: 0; top: 13%; z-index: 4; pointer-events: none;
+  text-align: center; font: 900 44px/1 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+  letter-spacing: .04em; text-transform: uppercase; color: var(--tc, #fff);
+  text-shadow: 0 4px 0 #000, 0 0 26px var(--tc, #fff), 0 0 2px #000;
+}
+.gf-tier-pop { animation: gf-tierpop .45s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes gf-tierpop { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+/* Подсказка под коробкой: мигает, пока можно тапать */
+.gf-hint { margin: 14px 0 0; color: #fff; font-size: 16px; font-weight: 700; text-shadow: 0 2px 6px #000; animation: gf-blink 1.2s ease-in-out infinite; }
+@keyframes gf-blink { 50% { opacity: .45; } }
+
+/* Кнопка ✕ в углу: закрыть без открытия */
+.gf-x { margin-left: 8px; }
 
 /* Для тех, кто отключил анимации: сразу показываем результат */
 @media (prefers-reduced-motion: reduce) {
