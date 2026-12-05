@@ -17,11 +17,35 @@ const GIFT_ART = Object.fromEntries(Object.entries(TIER_INFO).map(([k, v]) => [k
 GIFT_ART.combined = 'gift-combined.png';
 const RARITY_NAME = Object.fromEntries(Object.entries(TIER_INFO).map(([k, v]) => [k, v.name]));
 const RARITY_COLOR = Object.fromEntries(Object.entries(TIER_INFO).map(([k, v]) => [k, v.color]));
+/* Картинка подарка: своя у кейса создателя, иначе по текущей редкости */
+const artOf = u => u.image || GIFT_ART[u.tier] || GIFT_ART.common;
 
 /* ---------- звуки ---------- */
+/* Звуковые темы: создатель выбирает тему для своего кейса. Каждая звучит по-своему.
+   Звуки синтезируются в браузере (Web Audio), файлов нет. */
+const SOUND_THEMES = {
+  classic: { name: 'Классика',
+    tap: { f: 520, step: 110, type: 'square' }, up: { f: 300, step: 60, type: 'sawtooth' },
+    shake: { f: 70, type: 'sawtooth' }, burst: { type: 'sawtooth', base: 180, hp: 300 },
+    notes: { common: [523, 659, 784], high: [659, 784, 988, 1319], top: [784, 988, 1175, 1568, 1976] } },
+  crystal: { name: 'Кристалл',
+    tap: { f: 1100, step: 140, type: 'sine' }, up: { f: 700, step: 90, type: 'triangle' },
+    shake: { f: 300, type: 'sine' }, burst: { type: 'sine', base: 900, hp: 2500 },
+    notes: { common: [1047, 1319, 1568], high: [1319, 1568, 2093, 2637], top: [1568, 2093, 2637, 3136, 4186] } },
+  thunder: { name: 'Гром',
+    tap: { f: 140, step: 30, type: 'sawtooth' }, up: { f: 90, step: 40, type: 'square' },
+    shake: { f: 50, type: 'sawtooth' }, burst: { type: 'sawtooth', base: 60, hp: 80 },
+    notes: { common: [220, 262, 330], high: [262, 330, 392, 523], top: [330, 392, 523, 659, 784] } },
+  royal: { name: 'Королевский',
+    tap: { f: 660, step: 90, type: 'triangle' }, up: { f: 440, step: 70, type: 'triangle' },
+    shake: { f: 120, type: 'triangle' }, burst: { type: 'triangle', base: 330, hp: 400 },
+    notes: { common: [392, 494, 587], high: [494, 587, 740, 988], top: [587, 740, 988, 1175, 1480] } },
+};
+
 const SFX = (() => {
   let ctx = null;
   let on = localStorage.getItem('quik_sfx') !== '0';
+  let T = SOUND_THEMES.classic;
 
   function ac() {
     try {
@@ -34,18 +58,24 @@ const SFX = (() => {
       return ctx;
     } catch (e) { return null; }
   }
-  function tone(f, d, { type = 'sine', vol = 0.2, at = 0, to = null } = {}) {
+  /* Нота с лёгким хором: вторая волна чуть расстроена, звук «полнее» */
+  function osc(f, d, { type = 'sine', vol = 0.2, at = 0, to = null } = {}) {
     const c = ac(); if (!c || !on) return;
     const t = c.currentTime + at;
-    const o = c.createOscillator(), g = c.createGain();
-    o.type = type;
-    o.frequency.setValueAtTime(f, t);
-    if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
-    o.connect(g); g.connect(c.destination);
+    const g = c.createGain();
+    g.connect(c.destination);
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    o.start(t); o.stop(t + d + 0.05);
+    [0, 7].forEach(detune => {
+      const o = c.createOscillator();
+      o.type = type;
+      o.frequency.setValueAtTime(f, t);
+      if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+      o.detune.value = detune;
+      o.connect(g);
+      o.start(t); o.stop(t + d + 0.05);
+    });
   }
   function noise(d, { vol = 0.2, at = 0, hp = 600, sweep = null } = {}) {
     const c = ac(); if (!c || !on) return;
@@ -61,34 +91,48 @@ const SFX = (() => {
     g.gain.setValueAtTime(vol, t);
     src.start(t);
   }
+  const tierKey = rarity => rarity === 'mythic' || rarity === 'legendary' ? 'top'
+    : ['rare', 'superrare', 'epic'].includes(rarity) ? 'high' : 'common';
 
   return {
     get on() { return on; },
     toggle() { on = !on; localStorage.setItem('quik_sfx', on ? '1' : '0'); return on; },
     unlock() { ac(); },
-    tap() { tone(880, 0.07, { type: 'triangle', vol: 0.18 }); },
-    shake(step) { tone(70 + step * 14, 0.12, { type: 'sawtooth', vol: 0.07 }); },
-    burst() {
-      noise(0.6, { vol: 0.5, hp: 300, sweep: 4000 });
-      tone(180, 0.5, { type: 'sawtooth', vol: 0.16, to: 1400 });
-    },
-    /* Тап по экрану: высота растёт с каждым тапом, чтобы было видно прогресс на слух */
+    setTheme(name) { T = SOUND_THEMES[name] || SOUND_THEMES.classic; },
+    tap() { osc(T.tap.f, 0.07, { type: 'triangle', vol: 0.18 }); },
     tapPitch(n) {
-      tone(520 + n * 110, 0.09, { type: 'square', vol: 0.13 });
+      osc(T.tap.f + n * T.tap.step, 0.09, { type: T.tap.type, vol: 0.13 });
       noise(0.05, { vol: 0.12, hp: 2000 });
     },
-    /* Улучшение: восходящий свип и аккорд */
-    upgrade(level = 1) {
-      tone(300 + level * 60, 0.35, { type: 'sawtooth', vol: 0.15, to: 900 + level * 160 });
-      noise(0.4, { vol: 0.3, hp: 2500, sweep: 9000 });
-      [1047, 1319, 1568].forEach((f, i) => tone(f, 0.25, { type: 'triangle', vol: 0.2, at: 0.12 + i * 0.06 }));
+    shake(step) { osc(T.shake.f + step * 14, 0.12, { type: T.shake.type, vol: 0.07 }); },
+    /* Вспышка: шум-свип, тон и низкий «бум» */
+    burst() {
+      noise(0.6, { vol: 0.5, hp: T.burst.hp, sweep: 4000 });
+      osc(T.burst.base, 0.5, { type: T.burst.type, vol: 0.16, to: T.burst.base * 8 });
+      osc(60, 0.6, { type: 'sine', vol: 0.3, to: 30 });
     },
+    /* Повышение редкости: подъём тона растёт с каждой ступенью, потом аккорд */
+    upgrade(level = 1) {
+      const f = T.up.f + level * T.up.step;
+      osc(f, 0.35, { type: T.up.type, vol: 0.15, to: f * 3 });
+      noise(0.4, { vol: 0.25, hp: 2500, sweep: 9000 });
+      T.notes.high.slice(0, 3).forEach((n, i) => osc(n, 0.25, { type: 'triangle', vol: 0.18, at: 0.12 + i * 0.06 }));
+    },
+    /* Приз: нарастающая мелодия по редкости, у мифических и легендарных — басовый акцент */
     reveal(rarity) {
-      const notes = rarity === 'mythic' || rarity === 'legendary' ? [784, 988, 1175, 1568, 1976]
-        : ['rare', 'superrare', 'epic'].includes(rarity) ? [659, 784, 988, 1319]
-        : [523, 659, 784];
-      notes.forEach((f, i) => tone(f, 0.3, { type: 'triangle', vol: 0.2, at: i * 0.07 }));
-      if (rarity !== 'common') noise(0.4, { vol: 0.12, at: 0.05, hp: 3000, sweep: 9000 });
+      const key = tierKey(rarity);
+      T.notes[key].forEach((f, i) => osc(f, 0.3, { type: 'triangle', vol: 0.2, at: i * 0.07 }));
+      if (key !== 'common') noise(0.4, { vol: 0.12, at: 0.05, hp: 3000, sweep: 9000 });
+      if (key === 'top') osc(T.notes.top[0] / 2, 1.2, { type: 'sine', vol: 0.25 });
+    },
+    /* Предпрослушивание темы (для создателя) */
+    preview(name) {
+      const prev = T;
+      T = SOUND_THEMES[name] || SOUND_THEMES.classic;
+      this.tapPitch(3);
+      setTimeout(() => this.upgrade(3), 300);
+      setTimeout(() => this.reveal('legendary'), 700);
+      setTimeout(() => { T = prev; }, 1900);
     },
   };
 })();
@@ -245,7 +289,7 @@ function unitPanel(st, unit, done) {
 
   const draw = (evolve = false) => {
     p.innerHTML = `<div class="gf-unit gf-amp-${Math.min(4, s.taps || 0)}">
-        <div class="gf-boxwrap ${evolve ? 'gf-evolve' : ''}"><img class="gf-unit-box ${s.upgradable ? 'gf-tappable' : ''}" src="${GIFT_ART[s.tier] || GIFT_ART.common}" alt=""></div>
+        <div class="gf-boxwrap ${evolve ? 'gf-evolve' : ''}"><img class="gf-unit-box ${s.upgradable ? 'gf-tappable' : ''}" src="${artOf(s)}" alt=""></div>
         <p class="gf-hint">${s.upgradable ? 'Тапайте по экрану' : 'Тапните, чтобы забрать приз'}</p>
       </div>`;
   };
@@ -282,7 +326,7 @@ function unitPanel(st, unit, done) {
     rp.catch(() => {});
     p.classList.add('gf-hide');
     try {
-      await intro(st, GIFT_ART[s.tier] || GIFT_ART.common);
+      await intro(st, artOf(s));
       const r = await rp;
       await showPrize(st, r, done);
     } catch (err) {
@@ -328,6 +372,7 @@ function unitPanel(st, unit, done) {
 /* Открыть комбинированный подарок: вступление с ним, затем обычный подарок */
 async function openCombined(boxId, done) {
   SFX.unlock();
+  SFX.setTheme('classic');
   await loadNftCatalog();
   const st = stage();
   const rp = val(sb.rpc('open_combined', { p_box: boxId }));
@@ -346,6 +391,7 @@ async function openCombined(boxId, done) {
 /* Открыть обычный подарок, который уже лежит в инвентаре */
 async function openUnit(unit, done) {
   SFX.unlock();
+  SFX.setTheme(unit.sfx || 'classic');
   await loadNftCatalog();
   const st = stage();
   unitPanel(st, unit, done);

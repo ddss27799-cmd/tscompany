@@ -14,6 +14,7 @@ const CR = { data: null, busy: false, stage: 1 };
 
 async function load() {
   await loadNftCatalog();
+  CR.cases = (await val(sb.from('gift_cases').select('*').order('created_at', { ascending: false }))) || [];
   CR.data = await val(sb.rpc('creator_overview'));
   CR.stage = (await val(sb.rpc('ny_state'))).stage;
   paint();
@@ -99,6 +100,50 @@ function boardFormHTML() {
     <div style="margin-top:10px"><button class="sm-g" data-a="resetlb" style="color:#ff6b8a">Обнулить лидерборд</button></div>`;
 }
 
+/* ---------- КЕЙСЫ СОЗДАТЕЛЯ ---------- */
+const CASE_TIERS = [['common', 'Обычный'], ['rare', 'Редкий'], ['superrare', 'Сверхредкий'],
+  ['epic', 'Эпический'], ['mythic', 'Мифический'], ['legendary', 'Легендарный']];
+const CASE_SFX = [['classic', 'Классика'], ['crystal', 'Кристалл'], ['thunder', 'Гром'], ['royal', 'Королевский']];
+const pctOf = v => `${Math.round(Number(v) * 100)}%`;
+
+function caseCardHTML(c) {
+  const tier = (CASE_TIERS.find(t => t[0] === c.start_tier) || [])[1] || c.start_tier;
+  const sfx = (CASE_SFX.find(t => t[0] === c.sfx) || [])[1] || c.sfx;
+  return `<div class="ev" style="margin-bottom:8px">
+    <div class="gcard" style="border:0;padding:0;background:none">
+      <img class="gcard-img" src="${esc(c.image_url || 'gift-common.png')}" alt="" onerror="this.src='gift-common.png'">
+      <div><b>${esc(c.title)}</b>
+        <small>Старт: ${tier} · звук: ${sfx} · улучшение ${pctOf(c.upgrade_chance)} · продолжение ${pctOf(c.continue_chance)}${c.active ? '' : ' · выключен'}</small></div>
+    </div>
+    <div class="adm-row" style="gap:8px;flex-wrap:wrap;margin-top:8px">
+      <input class="field-i cs-user" placeholder="Логин (пусто = всем)" maxlength="40" style="margin:0;flex:1;min-width:150px">
+      <input class="field-i cs-count" type="number" min="1" max="10" value="1" style="margin:0;width:90px">
+      <button class="sm-b" data-a="sendcase" data-id="${c.id}" ${c.active ? '' : 'disabled'}>Выдать</button>
+      <button class="sm-g" data-a="togglecase" data-id="${c.id}" data-on="${c.active ? 0 : 1}">${c.active ? 'Выключить' : 'Включить'}</button>
+    </div></div>`;
+}
+
+function casesHTML() {
+  const opts = (list, id) => list.map(([k, v]) => `<option value="${k}" ${k === id ? 'selected' : ''}>${v}</option>`).join('');
+  const form = `<div class="adm-row" style="gap:8px;flex-wrap:wrap">
+      <input id="cc-t" class="field-i" placeholder="Название кейса" maxlength="60" style="margin:0;flex:1;min-width:160px">
+      <select id="cc-tier" class="field-i" style="margin:0;width:160px">${opts(CASE_TIERS, 'common')}</select>
+      <select id="cc-sfx" class="field-i" style="margin:0;width:160px">${opts(CASE_SFX, 'classic')}</select>
+      <button class="sm-g" data-a="previewsfx">▶ Послушать звук</button>
+    </div>
+    <div class="adm-row" style="gap:8px;flex-wrap:wrap;margin-top:8px">
+      <input id="cc-img" class="field-i" placeholder="Ссылка на картинку кейса (https://…)" style="margin:0;flex:1;min-width:220px">
+      <label class="hint" style="margin:0">Шанс улучшения <input id="cc-up" class="field-i" type="number" min="0" max="100" value="10" style="margin:0;width:80px">%</label>
+      <label class="hint" style="margin:0">Продолжение <input id="cc-cont" class="field-i" type="number" min="0" max="100" value="50" style="margin:0;width:80px">%</label>
+    </div>
+    <div style="margin-top:8px"><button class="sm-b" data-a="mkcase">Создать кейс</button></div>
+    <p class="hint" style="text-align:left;padding:6px 0 0">Шанс улучшения — подарок получит возможность улучшаться. Продолжение — шанс, что после повышения будет ещё одно. Оба задаются для каждого кейса отдельно.</p>`;
+  const list = CR.cases.length
+    ? CR.cases.map(caseCardHTML).join('')
+    : '<div class="hint">Кейсов пока нет. Создайте первый выше.</div>';
+  return form + `<div class="sec" style="padding-left:0">Мои кейсы</div>` + list;
+}
+
 function paint() {
   const sec = (t, body) => `<div class="sec" style="padding-left:0">${t}</div><div class="ev">${body}</div>`;
   $('#app').innerHTML = `<div class="page-wrap">
@@ -112,6 +157,7 @@ function paint() {
       ${sec('Новая роль', roleFormHTML())}
       ${sec('Назначить свою роль', assignHTML())}
       ${sec('Создать NFT', nftFormHTML())}
+      ${sec('Кейсы', casesHTML())}
       ${sec('Роллы', rollsFormHTML())}
       ${sec('Части Новогодней игры', stageHTML())}
       ${sec('Лидерборд динозаврика', dinoBoardHTML())}
@@ -187,6 +233,30 @@ document.addEventListener('click', async e => {
       p_key: key, p_title: title, p_chance: chance, p_max: maxRaw ? parseInt(maxRaw, 10) : null,
       p_kind: $('#ntype').value, p_rarity: $('#nrar').value, p_tradable: $('#ntr').checked,
       p_image: img || null })), 'NFT создан');
+  }
+  if (a === 'previewsfx') { SFX.preview($('#cc-sfx').value); return; }
+  if (a === 'mkcase') {
+    const title = ($('#cc-t').value || '').trim();
+    const img = ($('#cc-img').value || '').trim();
+    if (!title) return toast('Укажите название кейса');
+    if (img && !/^https:\/\//.test(img)) return toast('Картинка — ссылка на https://');
+    const pct = v => parseFloat(String(v).replace(',', '.')) / 100;
+    return run(() => val(sb.rpc('creator_create_case', {
+      p_title: title, p_image: img || null, p_start: $('#cc-tier').value,
+      p_upgrade: pct($('#cc-up').value), p_continue: pct($('#cc-cont').value), p_sfx: $('#cc-sfx').value })), 'Кейс создан');
+  }
+  if (a === 'sendcase') {
+    const card = el.closest('.ev');
+    const user = (card.querySelector('.cs-user').value || '').trim().replace(/^@/, '');
+    const count = parseInt(card.querySelector('.cs-count').value, 10);
+    if (!count) return toast('Укажите количество');
+    if (!user && !confirm(`Выдать ${count} шт. всем пользователям?`)) return;
+    return run(() => val(sb.rpc('creator_send_case', { p_case: el.dataset.id, p_username: user || null, p_count: count })),
+      user ? `Выдано: @${user}` : 'Выдано всем');
+  }
+  if (a === 'togglecase') {
+    return run(() => val(sb.rpc('creator_set_case_active', { p_case: el.dataset.id, p_active: el.dataset.on === '1' })),
+      el.dataset.on === '1' ? 'Кейс включён' : 'Кейс выключен');
   }
   if (a === 'setnftimg') {
     const key = ($('#ik').value || '').trim().toLowerCase();

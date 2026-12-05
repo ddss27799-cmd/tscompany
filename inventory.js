@@ -28,7 +28,7 @@ function comboCard(b) {
 function unitCard(u) {
   return `<div class="ev">
     <div class="task-top"><span>${u.upgraded ? 'Редкий подарок' : 'Обычный подарок'}</span><span class="reward">${u.upgradable && !u.upgraded ? '✨ можно улучшить' : ''}</span></div>
-    <div class="gcard" style="border:0;padding:0;background:none"><img class="gcard-img" src="${GIFT_ART[u.tier] || GIFT_ART.common}" alt="">
+    <div class="gcard" style="border:0;padding:0;background:none"><img class="gcard-img" src="${u.image || GIFT_ART[u.tier] || GIFT_ART.common}" alt="">
       <div><b>${u.upgraded ? 'Редкий подарок' : 'Обычный подарок'}</b><small>${u.upgradable && !u.upgraded ? 'Тапните 5 раз, чтобы улучшить, или откройте сразу.' : 'Откройте, чтобы узнать приз.'}</small></div></div>
     <div class="foot"><span class="sp"></span><button class="sm-b" data-a="openunit" data-id="${u.id}">Открыть</button></div></div>`;
 }
