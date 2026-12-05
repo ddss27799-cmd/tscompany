@@ -1,5 +1,5 @@
 /* Главная Quik: выбор приложения. Вход — логином и паролем или через Quik. */
-const HOME_KEYS = ['chat', 'events', 'calendar', 'dino', 'market', 'invite', 'auth', 'tokens', 'support', 'quikid', 'panel'];
+const HOME_KEYS = ['chat', 'events', 'calendar', 'games', 'market', 'invite', 'auth', 'tokens', 'support', 'quikid', 'panel'];
 const H = { me: null };
 
 function tileHTML(k) {

@@ -194,7 +194,7 @@ function sideHTML(){
   <button class="ib qk" data-a="people" title="Люди">👥<span>Люди</span>${S.incoming.length?'<i class="dot"></i>':''}</button>
   <button class="ib qk" data-a="newch" title="Новый канал">📢<span>Канал</span></button>
   <button class="ib qk" data-a="events" title="События">${qIcon('events',20)}<span>События</span></button>
-  <button class="ib qk" data-a="dino" title="Динозаврик">${qIcon('dino',20)}<span>Дино</span></button>
+  <button class="ib qk" data-a="games" title="Игры">${qIcon('games',20)}<span>Игры</span></button>
  </div>
  <div class="sbox"><input class="search" placeholder="Поиск" value="${esc(S.q)}" data-in="q"></div>
  <div class="list" id="list">${listHTML()}</div></aside>`;
@@ -252,7 +252,7 @@ async function paintFound(){
  el.innerHTML=(data.length?'':'<div class="hint">Никого не нашли</div>')+data.map(p=>urow(p,st(p)+ban(p))).join('');
 }
 function qTiles(me){
- const keys=['support','events','dino','market','invite','auth','tokens','quikid'];
+ const keys=['support','events','games','market','invite','auth','tokens','quikid'];
  if(QuikBeta.isOn('builder'))keys.push('builder');
  if(QuikBeta.isOn('store'))keys.push('store');
  if(document.documentElement.dataset.xmas==='1')keys.push('calendar');
@@ -328,6 +328,7 @@ async function act(a,el,id,v){
   case 'support': location.href='support.html';return;
   case 'events': location.href='events.html';return;
   case 'dino': location.href='dino.html';return;
+  case 'games': location.href='games.html';return;
   case 'panel': location.href='owner.html';return;
   case 'close': S.modal=null;return render();
   case 'closebg': if(el.matches('.mbg')){S.modal=null;return render()}return;

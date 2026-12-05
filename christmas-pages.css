@@ -1,0 +1,59 @@
+/* Общие стили новогодних страниц: календарь, игры, Новогодняя. Подключается на этих страницах. */
+.tabs{display:flex;gap:8px;margin:4px 0 14px;flex-wrap:wrap}
+.tab-b{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:10px 14px;border-radius:999px;font:inherit;cursor:pointer}
+.tab-b.on{background:var(--grad);color:#fff;border-color:transparent}
+.xp-bar{height:10px;border-radius:99px;background:var(--in);overflow:hidden;margin:6px 0 14px}
+.xp-bar i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width .5s ease}
+.xp-note{font-size:14px;color:var(--mut);margin:0 0 12px}
+.adv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+.adv{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;min-height:96px;cursor:default}
+.adv b{font-size:22px}
+.adv span{font-size:20px}
+.adv small{font-size:11px;color:var(--mut);text-align:center}
+.adv.today{background:var(--grad);color:#fff;cursor:pointer;box-shadow:0 10px 26px -10px rgba(0,0,0,.5);animation:adv-pulse 1.8s ease-in-out infinite}
+.adv.today small{color:#fff;font-weight:700}
+.adv.done{border-color:#1fa15a;color:#7fe3a6}
+.adv.done small{color:#7fe3a6}
+.adv.lock,.adv.missed{opacity:.5}
+@keyframes adv-pulse{50%{transform:scale(1.04)}}
+.task-top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-bottom:6px}
+.reward{color:var(--acc2,#1fa15a);font-weight:700}
+.task.ok{opacity:.85}
+.done-tag{color:#1fa15a;font-weight:700}
+.nft-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.nft-card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:var(--tx)}
+.nft-card img{width:100%;max-width:120px;aspect-ratio:1;object-fit:contain}
+.nft-card small{color:var(--mut)}
+.rv{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:999;padding:20px}
+.rv-card{background:var(--card);color:var(--tx);border-radius:24px;padding:24px;text-align:center;max-width:320px;width:100%;box-shadow:var(--shadow)}
+.rv-card img{width:180px;height:180px;object-fit:contain}
+.game-card{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:12px}
+.game-card .gi{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:34px;flex:none;background:var(--grad)}
+.game-card b{display:block;font-size:17px}
+.game-card small{color:var(--mut)}
+.ny-hero{text-align:center;padding:10px 0 6px}
+.ny-gift{width:200px;height:200px;max-width:70vw;max-height:70vw;border:0;background:transparent;cursor:pointer;padding:0;transition:transform .15s}
+.ny-gift img{width:100%;height:100%;object-fit:contain}
+.ny-gift:active{transform:scale(.96)}
+.ny-gift.shake{animation:ny-shake .45s ease}
+@keyframes ny-shake{20%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
+.ny-last{font-size:54px;height:72px;margin-top:6px}
+.ny-note{color:var(--mut);margin:6px 0 0;font-size:14px}
+.ny-rules{font-size:14px;color:var(--mut);margin:10px auto 0;max-width:420px}
+.ny-album{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px}
+.ny-st{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px 6px;text-align:center;color:var(--tx)}
+.ny-st .e{font-size:38px;line-height:1.1}
+.ny-st .d{display:flex;gap:4px;justify-content:center;margin-top:6px}
+.ny-st .d i{width:9px;height:9px;border-radius:50%;background:var(--in)}
+.ny-st .d i.on{background:var(--grad)}
+.ny-st small{color:var(--mut);font-size:12px}
+.lb-row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-bottom:8px;color:var(--tx)}
+.lb-row.me{border-color:#1fa15a;box-shadow:0 0 0 2px rgba(31,161,90,.3)}
+.lb-row .rk{width:34px;font-weight:900;color:var(--acc1,#e0313b);text-align:center}
+.lb-row .nm{flex:1;min-width:0}
+.lb-row .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-row .nm small{color:var(--mut)}
+.lb-row .gf{font-weight:800}
+@keyframes adv-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.adv,.task,.ny-st,.lb-row,.nft-card{animation:adv-fade .35s ease both}
+@media (prefers-reduced-motion: reduce){.adv,.task,.ny-st,.lb-row,.nft-card,.adv.today{animation:none}}

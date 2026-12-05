@@ -1,16 +1,77 @@
 /* ==========================================================
-   Quik · Новогодняя тема
+   Quik · Новогодняя тема (красно-зелёная)
    Включает главный овнер, у всех пользователей она включается сразу.
    common.js подключает этот файл только когда тема «christmas».
    Классическая тема от этого файла не меняется.
    ========================================================== */
 
+/* Цвета и акценты */
 html[data-xmas="1"] {
   --acc1: #e0313b;
   --acc2: #1fa15a;
   --grad: linear-gradient(135deg, #e0313b 0%, #1fa15a 100%);
-  --ring: rgba(224, 49, 59, .42);
   --gold: #ffc83d;
+  --ring: rgba(224, 49, 59, .42);
+  --lift: 0 14px 40px rgba(0, 0, 0, .45);
+  --shadow: 0 18px 50px -20px rgba(0, 0, 0, .65);
+}
+/* Тёмный фон: тёмно-зелёный, без фиолетового (личные тёмная и неоновая темы сохраняются по акцентам) */
+html[data-xmas="1"]:not([data-t=light]) {
+  --bg: #06160d;
+  --side: #0b2116;
+  --card: #12301e;
+  --in: #1a4029;
+  --tx: #f3fff6;
+  --mut: #9fd3b0;
+  --bd: rgba(255, 255, 255, .1);
+  --glass: rgba(18, 48, 30, .86);
+}
+/* Светлый фон: белый с зелёным оттенком */
+html[data-xmas="1"][data-t=light] {
+  --bg: #f2f8f3;
+  --side: #ffffff;
+  --card: #ffffff;
+  --in: #eaf4ec;
+  --tx: #122a1a;
+  --mut: #4f6f59;
+  --bd: rgba(18, 42, 26, .1);
+  --glass: rgba(255, 255, 255, .9);
+}
+
+/* Жёстко заданные фиолетовые градиенты в style.css заменяем на красно-зелёные */
+html[data-xmas="1"] .brand,
+html[data-xmas="1"] .topbar .brand,
+html[data-xmas="1"] .logoS {
+  background: linear-gradient(90deg, #ff4d55, #3fd17f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-xmas="1"] .btn,
+html[data-xmas="1"] .sm-b,
+html[data-xmas="1"] .send,
+html[data-xmas="1"] .item.on,
+html[data-xmas="1"] .bub.me,
+html[data-xmas="1"] .qbtn-mark {
+  background: var(--grad);
+  color: #fff;
+}
+html[data-xmas="1"] .badge { background: #e0313b; }
+html[data-xmas="1"] .avb.on { outline-color: #1fa15a; }
+html[data-xmas="1"] .search:focus,
+html[data-xmas="1"] .field-i:focus,
+html[data-xmas="1"] .cmp textarea:focus,
+html[data-xmas="1"] .ptitle:focus { box-shadow: 0 0 0 2px rgba(31, 161, 90, .55); }
+html[data-xmas="1"] .authwrap {
+  background:
+    radial-gradient(700px 500px at 20% 10%, rgba(224, 49, 59, .35), transparent 60%),
+    radial-gradient(600px 500px at 90% 90%, rgba(31, 161, 90, .35), transparent 60%),
+    var(--bg);
+}
+html[data-xmas="1"] .pane::before {
+  background:
+    radial-gradient(600px 300px at 90% -10%, rgba(31, 161, 90, .12), transparent),
+    radial-gradient(500px 300px at 0% 110%, rgba(224, 49, 59, .10), transparent);
 }
 
 /* Заставка: полосы как на иконке Q */

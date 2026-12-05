@@ -60,6 +60,7 @@ const QAPPS = {
   support: { name: 'Поддержка',        d: 'Обращения к команде',       c: ['#20b2aa', '#7fe3dc'], href: 'support.html',     g: '<path d="M5 14v-2a7 7 0 0114 0v2" fill="none" stroke="#fff" stroke-width="2"/><rect x="4" y="13" width="4" height="6" rx="1.5" fill="#fff"/><rect x="16" y="13" width="4" height="6" rx="1.5" fill="#fff"/>' },
   quikid:  { name: 'Войти через Quik', d: 'Подключить свой сайт',      c: ['#7b61ff', '#ff5fa2'], href: 'apps.html',        g: '<circle cx="11" cy="11" r="6" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M15.5 15.5L20 20" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>' },
   calendar:{ name: 'Новогодний календарь', d: 'Адвент и задания',   c: ['#e0313b', '#1fa15a'], href: 'calendar.html',   g: '<rect x="4" y="8" width="16" height="12" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M4 12h16M12 8v12" stroke="#fff" stroke-width="2"/><path d="M12 8c-2-3-6-3-6-1s4 1 6 1zm0 0c2-3 6-3 6-1s-4-1-6-1z" fill="none" stroke="#fff" stroke-width="2"/>' },
+  games:   { name: 'Игры', d: 'Динозаврик и Новогодняя', c: ['#2fbf71', '#e0313b'], href: 'games.html', g: '<rect x="3" y="8" width="18" height="10" rx="5" fill="none" stroke="#fff" stroke-width="2"/><path d="M8 13h4M10 11v4" stroke="#fff" stroke-width="2"/><circle cx="16" cy="12" r="1" fill="#fff"/><circle cx="18" cy="14" r="1" fill="#fff"/>' },
   panel:   { name: 'Панель',           d: 'Администрация Quik',        c: ['#f5b82e', '#ffe08a'], href: 'owner.html',       g: '<path d="M4 17L3 8l5 4 4-6 4 6 5-4-1 9H4z" fill="#fff"/>' },
 };
 /* Иконка приложения: цветной квадрат со своим символом */
@@ -74,7 +75,7 @@ const QMARK = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="1
 
 /* ============ ВХОД В ПРИЛОЖЕНИЯ ============ */
 /* Названия экранов входа для страниц, которых нет в QAPPS */
-const QLOGIN_NAME = { chat: 'Чаты', space: 'Мессенджер', home: 'Quik' };
+const QLOGIN_NAME = { chat: 'Чаты', space: 'Мессенджер', home: 'Quik', ny: 'Новогодняя игра', games: 'Игры' };
 const appName = k => (QAPPS[k] && QAPPS[k].name) || QLOGIN_NAME[k] || 'Quik';
 /* Текущая страница: после входа вернёмся сюда */
 const here = () => location.href.split('#')[0];
@@ -177,3 +178,21 @@ function initAppTheme() {
 }
 if (document.body) initAppTheme();
 else document.addEventListener('DOMContentLoaded', initAppTheme);
+
+
+/* ============ NFT: картинки, названия, экран «Вам выпал NFT» ============ */
+const NFT_IMG = { gift: 'christmas-gift.png', boy: 'christmas-boy.png', dino: 'christmas-dino.svg' };
+const NFT_TITLE = { gift: 'Новогодний подарок', boy: 'Мальчик Q', dino: 'Динозаврик' };
+function nftReveal(key, serial) {
+  const d = document.createElement('div');
+  d.className = 'rv';
+  d.innerHTML = `<div class="rv-card">
+    <img src="${esc(NFT_IMG[key] || '')}" alt="">
+    <h2>Вам выпал NFT!</h2>
+    <p>${esc(NFT_TITLE[key] || 'NFT')} · #${serial}</p>
+    <button class="btn" data-close="1">Супер</button></div>`;
+  d.addEventListener('click', ev => {
+    if (ev.target === d || (ev.target.dataset && ev.target.dataset.close)) d.remove();
+  });
+  document.body.appendChild(d);
+}

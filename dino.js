@@ -49,7 +49,7 @@ function shopHTML(){
   }).join('');
 }
 function pageHTML(){
-  return`<div class="page-wrap"><header class="topbar"><a class="ib" href="index.html" title="В чаты">‹</a><div class="brand">${qBrand('dino')}Динозаврик</div><div class="sp"></div><span class="sub" id="hud">${hudText()}</span></header>
+  return`<div class="page-wrap"><header class="topbar"><a class="ib" href="games.html" title="Игры">‹</a><div class="brand">${qBrand('dino')}Динозаврик</div><div class="sp"></div><span class="sub" id="hud">${hudText()}</span></header>
   <div class="page">
     <div class="game-box">
       <canvas id="game" width="${W}" height="${H}" aria-label="Игра: прыгайте через кактусы и пригибайтесь от птеродактилей"></canvas>
@@ -236,6 +236,9 @@ async function gameOver(){
     D.board=(await val(sb.rpc('get_dino_leaderboard',{p_limit:20})))||[];
     if(t)t.textContent=`Счёт: ${g.score} · рекорд: ${D.best}`;
     updateHud();refreshBoard();
+    const pr=await val(sb.rpc('dino_prize',{p_score:g.score}));
+    if(pr&&pr.boxes)toast(`🎁 Призов: ${pr.boxes} · +${pr.coins} монет${pr.nfts?` · NFT: ${pr.nfts}`:''}`);
+    else if(pr&&pr.limit)toast('Призы за сегодня уже получены (до 3 в день)');
   }catch(e){toast(ru(e))}
 }
 

@@ -71,7 +71,7 @@ function paint(){
     <input class="search" placeholder="Поиск по логину" value="${esc(O.q)}" data-in="uq">
     <div id="ulist" style="margin-top:8px">${usersHTML()}</div>
     ${O.me.role==='main_owner'?`<div class="sec" style="padding-left:0">Оформление</div>${themeHTML()}`:''}
-    ${isOwner?`<div class="sec" style="padding-left:0">Мессенджеры</div>${spacesHTML()}
+    ${isOwner?`<div class="sec" style="padding-left:0">Новогодние подарки</div>${giftFormHTML()}<div class="sec" style="padding-left:0">Мессенджеры</div>${spacesHTML()}
       <div class="sec" style="padding-left:0">Подарочные коды</div>${giftsHTML()}
       <div class="sec" style="padding-left:0">Журнал действий</div><div id="llist">${logHTML()}</div>`:''}
   </div></div>`;
@@ -119,6 +119,21 @@ document.addEventListener('click',async e=>{
       catch(err){toast(el.dataset.v)}
       return;
     }
+    if(a==='sendgift'){
+      const u=($('#gu').value||'').trim();
+      const c=parseInt($('#gc').value,10);
+      const nft=$('#gn').value;
+      const chance=parseFloat(String($('#gch').value).replace(',','.'))/100;
+      const coins=parseInt($('#gco').value||'0',10);
+      if(!(c>=1&&c<=10))return toast('Коробок от 1 до 10');
+      if(!(chance>=0&&chance<=1))return toast('Шанс от 0 до 100%');
+      if(!(coins>=0&&coins<=1000))return toast('Монет от 0 до 1000');
+      if(!confirm(`Отправить ${c} шт. ${u?'@'+u:'всем пользователям'}? Шанс на NFT ${(chance*100).toFixed(2)}%`))return;
+      const{data,error}=await sb.rpc('owner_send_gift',{p_username:u||null,p_count:c,p_nft:nft,p_chance:chance,p_coins:coins});
+      if(error)throw error;
+      toast(`Отправлено подарков: ${data}`);
+      return;
+    }
     if(a==='theme'){
       const next=el.dataset.v;
       if(!confirm(next==='christmas'?'Включить новогоднюю тему для всех пользователей?':'Вернуть классическую тему для всех?'))return;
@@ -152,6 +167,16 @@ document.addEventListener('input',e=>{
   qT=setTimeout(()=>refresh().catch(()=>{}),250);
 });
 
+function giftFormHTML(){
+  return `<div class="adm-row" style="gap:8px;flex-wrap:wrap">
+    <input id="gu" class="field-i" placeholder="Логин (пусто = всем)" style="margin:0;flex:1;min-width:160px">
+    <input id="gc" class="field-i" type="number" min="1" max="10" value="1" placeholder="Коробок" style="margin:0;width:110px">
+    <select id="gn" class="field-i" style="margin:0;width:auto"><option value="dino">Динозаврик</option><option value="gift">Новогодний подарок</option><option value="boy">Мальчик Q</option></select>
+    <input id="gch" class="field-i" type="number" min="0" max="100" step="0.01" value="5" placeholder="Шанс %" style="margin:0;width:110px">
+    <input id="gco" class="field-i" type="number" min="0" max="1000" value="0" placeholder="Монет" style="margin:0;width:100px">
+    <button class="sm-b" data-a="sendgift">Отправить</button></div>
+    <p class="hint" style="text-align:left;padding:4px 0 8px">Подарок появится у пользователя в «Календарь → Подарки». Открыть его можно один раз. Шанс на NFT задаёт это поле.</p>`;
+}
 async function loadTheme(){
   try{const{data}=await sb.rpc('get_app_theme');THEME=data==='christmas'?'christmas':'classic'}catch(e){}
 }
