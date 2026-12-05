@@ -99,14 +99,15 @@ function nftHTML() {
 }
 
 function paint() {
-  const tabs = [['advent', '🎁 Адвент'], ['tasks', '📜 Задания'], ['gifts', `🎀 Подарки${CAL.boxes.length ? ' · ' + CAL.boxes.length : ''}`], ['nft', '💎 NFT']]
+  const tabs = [['advent', '🎁 Адвент'], ['tasks', '📜 Задания']]
     .map(([k, t]) => `<button class="tab-b ${CAL.tab === k ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('');
-  const body = { advent: adventHTML, tasks: tasksHTML, gifts: giftsHTML, nft: nftHTML }[CAL.tab]();
+  const body = (CAL.tab === 'tasks' ? tasksHTML : adventHTML)();
   $('#app').innerHTML = `<div class="page-wrap">
     <header class="topbar">
       <a class="ib" href="index.html" title="В чаты">‹</a>
       <div class="brand">${qBrand('calendar')}Календарь</div>
       <div class="sp"></div>
+      <a class="sm-g" href="inventory.html" style="text-decoration:none">🎒 Инвентарь</a>
       <a class="sm-g" href="games.html" style="text-decoration:none">🎮 Игры</a>
       <span class="sub">🪙 ${CAL.coins}</span>
     </header>

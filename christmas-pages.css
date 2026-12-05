@@ -57,3 +57,35 @@
 @keyframes adv-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .adv,.task,.ny-st,.lb-row,.nft-card{animation:adv-fade .35s ease both}
 @media (prefers-reduced-motion: reduce){.adv,.task,.ny-st,.lb-row,.nft-card,.adv.today{animation:none}}
+
+/* ---- открытие подарка с анимацией ---- */
+.gfx{background:rgba(4,12,8,.78);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.gfx-stage{position:relative;display:grid;place-items:center;width:min(92vw,340px);height:340px}
+.gfx-box{width:200px;height:200px;object-fit:contain;filter:drop-shadow(0 14px 30px rgba(0,0,0,.55));animation:gfx-shake .45s ease-in-out infinite;transform-origin:50% 80%}
+.gfx-box.gfx-open{animation:gfx-pop .5s ease-out forwards}
+@keyframes gfx-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg) scale(1.02)}75%{transform:rotate(6deg) scale(1.02)}}
+@keyframes gfx-pop{0%{transform:scale(1)}35%{transform:scale(1.28) rotate(3deg)}100%{transform:scale(.15) translateY(-40px);opacity:0}}
+.cf{position:absolute;left:50%;top:50%;width:10px;height:14px;border-radius:2px;background:var(--c);opacity:0;animation:cf-burst 1.1s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes cf-burst{0%{transform:translate(-50%,-50%) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r));opacity:0}}
+.gfx-result{position:absolute;inset:0;display:grid;place-items:center}
+.gfx-result[hidden]{display:none}
+.gfx-card{background:var(--card);color:var(--tx);border-radius:24px;padding:24px 22px;text-align:center;width:min(90vw,300px);box-shadow:0 0 0 2px rgba(255,200,61,.5),0 24px 60px -20px rgba(0,0,0,.7)}
+.gfx-card h2{margin:6px 0 4px}
+.gfx-card p{margin:0 0 14px;color:var(--mut)}
+.gfx-in{animation:gfx-flip .8s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes gfx-flip{from{transform:perspective(700px) rotateY(90deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.gfx-nft{width:160px;height:160px;object-fit:contain;filter:drop-shadow(0 0 22px rgba(255,200,61,.75));animation:gfx-glow 1.6s ease-in-out infinite alternate}
+@keyframes gfx-glow{to{filter:drop-shadow(0 0 34px rgba(31,161,90,.9))}}
+@media (prefers-reduced-motion: reduce){.gfx-box,.cf,.gfx-nft{animation:none}.gfx-box.gfx-open{opacity:0}}
+
+/* ---- карточка подарка в чате ---- */
+.gcard{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,200,61,.45);border-radius:14px;padding:8px;min-width:200px}
+.gcard img{width:52px;height:52px;object-fit:contain;flex:none}
+.gcard b{display:block}
+.gcard small{color:var(--mut)}
+.gcard-b{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--acc2,#1fa15a)}
+
+/* ---- инвентарь ---- */
+.inv-send{margin-top:8px}
+.sd-dlg{background:var(--card);color:var(--tx);border-radius:24px;padding:22px;max-width:340px;width:100%;box-shadow:var(--shadow)}
+.sd-dlg input{width:100%;box-sizing:border-box}

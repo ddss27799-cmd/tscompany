@@ -5,7 +5,8 @@
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
 <meta name="theme-color" content="#0d0c1d">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="ui.css"></head>
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="christmas-pages.css"></head>
 <body>
 <div id="splash">
   <div class="sp-in">
@@ -211,7 +212,7 @@ function bodyHTML(){
   S.msgs.forEach(m=>{
    const mine=m.sender_id===me.id;
    const canDel=mine||(isStaff()&&!m.recipient_id);
-   h+=dayH(m.created_at)+`<div class="bub ${mine?'me':''}">${S.cur.type==='general'&&!mine?`<div class="who">${esc(nameOf(m.sender))}${roleB(m.sender)}</div>`:''}${esc(m.body)}<div class="tm">${canDel?`<button class="del" data-a="delmsg" data-id="${m.id}" title="Удалить">🗑</button>`:''}${tm(m.created_at)}</div></div>`;
+   h+=dayH(m.created_at)+`<div class="bub ${mine?'me':''}">${S.cur.type==='general'&&!mine?`<div class="who">${esc(nameOf(m.sender))}${roleB(m.sender)}</div>`:''}${msgBody(m.body,mine)}<div class="tm">${canDel?`<button class="del" data-a="delmsg" data-id="${m.id}" title="Удалить">🗑</button>`:''}${tm(m.created_at)}</div></div>`;
   });
  }
  return h||`<div class="hint">Пока пусто. Напиши первым 👋</div>`;
@@ -252,7 +253,7 @@ async function paintFound(){
  el.innerHTML=(data.length?'':'<div class="hint">Никого не нашли</div>')+data.map(p=>urow(p,st(p)+ban(p))).join('');
 }
 function qTiles(me){
- const keys=['support','events','games','market','invite','auth','tokens','quikid'];
+ const keys=['support','events','games','inventory','market','invite','auth','tokens','quikid'];
  if(QuikBeta.isOn('builder'))keys.push('builder');
  if(QuikBeta.isOn('store'))keys.push('store');
  if(document.documentElement.dataset.xmas==='1')keys.push('calendar');

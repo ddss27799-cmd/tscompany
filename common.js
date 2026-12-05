@@ -61,6 +61,7 @@ const QAPPS = {
   quikid:  { name: 'Войти через Quik', d: 'Подключить свой сайт',      c: ['#7b61ff', '#ff5fa2'], href: 'apps.html',        g: '<circle cx="11" cy="11" r="6" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M15.5 15.5L20 20" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>' },
   calendar:{ name: 'Новогодний календарь', d: 'Адвент и задания',   c: ['#e0313b', '#1fa15a'], href: 'calendar.html',   g: '<rect x="4" y="8" width="16" height="12" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M4 12h16M12 8v12" stroke="#fff" stroke-width="2"/><path d="M12 8c-2-3-6-3-6-1s4 1 6 1zm0 0c2-3 6-3 6-1s-4-1-6-1z" fill="none" stroke="#fff" stroke-width="2"/>' },
   games:   { name: 'Игры', d: 'Динозаврик и Новогодняя', c: ['#2fbf71', '#e0313b'], href: 'games.html', g: '<rect x="3" y="8" width="18" height="10" rx="5" fill="none" stroke="#fff" stroke-width="2"/><path d="M8 13h4M10 11v4" stroke="#fff" stroke-width="2"/><circle cx="16" cy="12" r="1" fill="#fff"/><circle cx="18" cy="14" r="1" fill="#fff"/>' },
+  inventory:{ name: 'Инвентарь', d: 'Подарки и NFT', c: ['#c9a227', '#ffc83d'], href: 'inventory.html', g: '<rect x="5" y="8" width="14" height="12" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M9 8V6a3 3 0 016 0v2" fill="none" stroke="#fff" stroke-width="2"/>' },
   panel:   { name: 'Панель',           d: 'Администрация Quik',        c: ['#f5b82e', '#ffe08a'], href: 'owner.html',       g: '<path d="M4 17L3 8l5 4 4-6 4 6 5-4-1 9H4z" fill="#fff"/>' },
 };
 /* Иконка приложения: цветной квадрат со своим символом */
@@ -180,19 +181,63 @@ if (document.body) initAppTheme();
 else document.addEventListener('DOMContentLoaded', initAppTheme);
 
 
-/* ============ NFT: картинки, названия, экран «Вам выпал NFT» ============ */
+/* ============ NFT и подарки: картинки, открытие с анимацией, карточки в чате ============ */
 const NFT_IMG = { gift: 'christmas-gift.png', boy: 'christmas-boy.png', dino: 'christmas-dino.svg' };
 const NFT_TITLE = { gift: 'Новогодний подарок', boy: 'Мальчик Q', dino: 'Динозаврик' };
-function nftReveal(key, serial) {
+
+/* Открытие: коробка трясётся, лопается, летят искры, появляется результат.
+   coins — если NFT не выпал. */
+function nftReveal(key, serial, coins) {
   const d = document.createElement('div');
-  d.className = 'rv';
-  d.innerHTML = `<div class="rv-card">
-    <img src="${esc(NFT_IMG[key] || '')}" alt="">
-    <h2>Вам выпал NFT!</h2>
-    <p>${esc(NFT_TITLE[key] || 'NFT')} · #${serial}</p>
-    <button class="btn" data-close="1">Супер</button></div>`;
-  d.addEventListener('click', ev => {
-    if (ev.target === d || (ev.target.dataset && ev.target.dataset.close)) d.remove();
-  });
+  d.className = 'rv gfx';
+  const won = key
+    ? `<img class="gfx-nft" src="${esc(NFT_IMG[key] || '')}" alt="">
+       <h2>Вам выпал NFT!</h2><p>${esc(NFT_TITLE[key] || 'NFT')} · #${serial}</p>`
+    : `<h2>Подарок открыт</h2><p>${coins ? '+' + coins + ' монет' : 'В этот раз без NFT'}</p>`;
+  d.innerHTML = `<div class="gfx-stage">
+      <img class="gfx-box" src="christmas-gift.png" alt="">
+      <div class="gfx-result" hidden><div class="gfx-card">${won}<button class="btn" data-close="1">Супер</button></div></div>
+    </div>`;
   document.body.appendChild(d);
+  const box = d.querySelector('.gfx-box');
+  const res = d.querySelector('.gfx-result');
+  const stage = d.querySelector('.gfx-stage');
+  const timers = [
+    setTimeout(() => { box.classList.add('gfx-open'); gfxBurst(stage); }, 1400),
+    setTimeout(() => { res.hidden = false; res.classList.add('gfx-in'); }, 1950),
+  ];
+  const close = () => { timers.forEach(clearTimeout); d.remove(); };
+  d.addEventListener('click', ev => {
+    if (ev.target === d || (ev.target.dataset && ev.target.dataset.close)) close();
+  });
+}
+function gfxBurst(stage) {
+  const cols = ['#e0313b', '#1fa15a', '#ffc83d', '#ffffff'];
+  for (let i = 0; i < 46; i++) {
+    const c = document.createElement('i');
+    c.className = 'cf';
+    const a = Math.random() * Math.PI * 2;
+    const r = 90 + Math.random() * 160;
+    c.style.setProperty('--x', Math.cos(a) * r + 'px');
+    c.style.setProperty('--y', Math.sin(a) * r + 'px');
+    c.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+    c.style.setProperty('--c', cols[i % cols.length]);
+    c.style.animationDelay = (Math.random() * 0.12) + 's';
+    stage.appendChild(c);
+  }
+}
+
+/* Сообщение-подарок в чате. Тело сообщения строит сервер: [[gift|id|ключ|шанс]] или [[nft|ключ|номер|id]] */
+function msgBody(body, mine) {
+  const s = String(body == null ? '' : body);
+  const m = s.match(/^\[\[(gift|nft)\|([^\]]*)\]\]$/);
+  if (!m) return esc(s);
+  const p = m[2].split('|');
+  const btn = mine ? '' : '<a class="gcard-b" href="inventory.html">Открыть в инвентаре</a>';
+  if (m[1] === 'nft') {
+    const key = p[0], serial = p[1];
+    return `<div class="gcard"><img src="${esc(NFT_IMG[key] || '')}" alt=""><div><b>💎 NFT «${esc(NFT_TITLE[key] || key)}»</b><small>#${esc(serial)}</small></div></div>${btn}`;
+  }
+  const key = p[1], chance = p[2];
+  return `<div class="gcard"><img src="${esc(NFT_IMG[key] || 'christmas-gift.png')}" alt=""><div><b>🎁 Подарок</b><small>Шанс на NFT «${esc(NFT_TITLE[key] || key)}»: ${esc(chance)}%</small></div></div>${btn}`;
 }
