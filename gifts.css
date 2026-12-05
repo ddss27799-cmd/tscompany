@@ -75,6 +75,47 @@
 .gf-bal { margin: 6px 0 0; font-size: 13px; color: #d8d3ff; }
 .gf-prize-card .btn { margin-top: 12px; min-width: 160px; }
 
+/* Тряска коробки нарастает с каждым тапом (gf-amp-1 … gf-amp-4) */
+.gf-amp-2 .gf-unit-box, .gf-amp-3 .gf-unit-box, .gf-amp-4 .gf-unit-box { animation: gf-jit .16s linear infinite; }
+.gf-amp-3 .gf-unit-box, .gf-amp-4 .gf-unit-box { animation-duration: .1s; }
+.gf-amp-4 .gf-unit-box { filter: drop-shadow(0 0 22px #ffd76a) brightness(1.15); }
+@keyframes gf-jit {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  25% { transform: translate(-3px, 1px) rotate(-1.5deg); }
+  75% { transform: translate(3px, -1px) rotate(1.5deg); }
+}
+/* Сжатие коробки на каждый тап: быстро сплющивается и возвращается */
+.gf-boxwrap { display: inline-block; transform-origin: 50% 90%; }
+.gf-squish { animation: gf-squish .2s ease-out; }
+@keyframes gf-squish {
+  0% { transform: scale(1, 1); }
+  35% { transform: scale(1.06, .9); }
+  100% { transform: scale(1, 1); }
+}
+/* Улучшение: коробка «вырастает» и светится */
+.gf-evolve { animation: gf-evolve .7s cubic-bezier(.2, 1.3, .4, 1) both; }
+@keyframes gf-evolve {
+  0% { transform: scale(.6) rotate(-6deg); filter: brightness(2.6); }
+  50% { transform: scale(1.2) rotate(2deg); filter: brightness(1.6) drop-shadow(0 0 30px #ffd76a); }
+  100% { transform: scale(1) rotate(0); filter: none; }
+}
+/* Вспышка на весь экран при улучшении (не перехватывает нажатия) */
+.gf-flashbg {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: radial-gradient(circle at 50% 40%, #ffffff 0%, #ffd76acc 35%, transparent 72%);
+  animation: gf-flash .65s ease-out forwards;
+}
+@keyframes gf-flash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Тряска всего экрана на каждый тап */
+.gf-quake { animation: gf-quake .14s ease-out; }
+@keyframes gf-quake {
+  0% { transform: translate(0, 0); }
+  30% { transform: translate(-4px, 2px); }
+  60% { transform: translate(3px, -2px); }
+  100% { transform: translate(0, 0); }
+}
+
 /* Для тех, кто отключил анимации: сразу показываем результат */
 @media (prefers-reduced-motion: reduce) {
   .gf-shake, .gf-burst, .gf-rays, .gf-prize-art, .gf-tappable, .gf-prize-card { animation: none !important; }

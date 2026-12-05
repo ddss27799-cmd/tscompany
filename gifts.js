@@ -69,6 +69,17 @@ const SFX = (() => {
       noise(0.6, { vol: 0.5, hp: 300, sweep: 4000 });
       tone(180, 0.5, { type: 'sawtooth', vol: 0.16, to: 1400 });
     },
+    /* Тап по экрану: высота растёт с каждым тапом, чтобы было видно прогресс на слух */
+    tapPitch(n) {
+      tone(520 + n * 110, 0.09, { type: 'square', vol: 0.13 });
+      noise(0.05, { vol: 0.12, hp: 2000 });
+    },
+    /* Улучшение: восходящий свип и аккорд */
+    upgrade() {
+      tone(300, 0.35, { type: 'sawtooth', vol: 0.15, to: 1200 });
+      noise(0.4, { vol: 0.3, hp: 2500, sweep: 9000 });
+      [1047, 1319, 1568].forEach((f, i) => tone(f, 0.25, { type: 'triangle', vol: 0.2, at: 0.12 + i * 0.06 }));
+    },
     reveal(rarity) {
       const notes = rarity === 'mythic' ? [784, 988, 1175, 1568, 1976]
         : rarity === 'epic' || rarity === 'rare' ? [659, 784, 988, 1319]
@@ -206,59 +217,87 @@ async function showPrize(st, r, done) {
   };
 }
 
-/* Обычный подарок: показываем, можно ли его улучшить, и даём открыть или тапать */
+/* Обычный подарок. Тап по экрану (как в звёздных дропах Brawl Stars):
+   улучшаемый — каждый тап двигает прогресс к улучшению (5 тапов), растёт тряска и звук;
+   обычный или уже улучшенный — тап открывает приз. Кнопки «Открыть» и «Позже» работают всегда. */
 function unitPanel(st, unit, done) {
-  const s = { ...unit, busy: false };
+  const s = { ...unit, pending: 0, busy: false };
   const p = st.panel;
+  let chain = Promise.resolve();          // запросы тапов идут по очереди, без потерь
+  const canUpgrade = () => s.upgradable && !s.upgraded;
+  const shownTaps = () => Math.min(5, s.taps + s.pending);
 
   const draw = () => {
-    const canTap = s.upgradable && !s.upgraded;
-    p.innerHTML = `<div class="gf-unit">
-        <img class="gf-unit-box ${canTap ? 'gf-tappable' : ''}" src="${GIFT_ART[s.tier] || GIFT_ART.common}" alt="">
-        <h2>${TIER_TITLE[s.tier] || 'Подарок'}</h2>
+    const up = canUpgrade();
+    const taps = shownTaps();
+    p.innerHTML = `<div class="gf-unit gf-amp-${Math.min(4, taps)}">
+        <div class="gf-boxwrap"><img class="gf-unit-box ${up ? 'gf-tappable' : ''}" src="${GIFT_ART[s.tier] || GIFT_ART.common}" alt=""></div>
+        <h2>${s.upgraded ? 'Редкий подарок' : (TIER_TITLE[s.tier] || 'Подарок')}</h2>
         <p class="gf-sub">${s.upgraded
-          ? 'Улучшен! Теперь это редкий подарок. Откройте, чтобы узнать приз.'
-          : canTap
-            ? '✨ Этот подарок можно улучшить: тапните по нему 5 раз, или откройте сразу.'
-            : 'Откройте, чтобы узнать приз.'}</p>
-        ${canTap ? `<div class="gf-bar"><i style="width:${(s.taps / 5) * 100}%"></i></div><p class="gf-count">${s.taps} / 5</p>` : ''}
+          ? 'Улучшен! Тапните по экрану, чтобы открыть приз.'
+          : up ? '✨ Тапайте по экрану: 5 тапов улучшат подарок. Или откройте сразу.'
+          : 'Тапните по экрану, чтобы открыть приз.'}</p>
+        ${up ? `<div class="gf-bar"><i style="width:${(taps / 5) * 100}%"></i></div><p class="gf-count">${taps} / 5</p>` : ''}
         <div class="gf-acts">
           <button class="btn gf-open" type="button">Открыть</button>
           <button class="sm-g gf-later" type="button">Позже</button>
         </div>
       </div>`;
-
-    const box = p.querySelector('.gf-unit-box');
-    if (canTap) box.onclick = () => tap(box);
     p.querySelector('.gf-open').onclick = openNow;
     p.querySelector('.gf-later').onclick = () => { st.close(); if (done) done(); };
   };
 
-  async function tap(box) {
-    if (s.busy) return;
-    s.busy = true;
-    SFX.tap();
-    box.classList.remove('gf-hit');
-    void box.offsetWidth;
-    box.classList.add('gf-hit');
-    try {
-      const r = await val(sb.rpc('gift_unit_tap', { p_id: s.id }));
-      s.taps = r.taps; s.tier = r.tier; s.upgraded = r.upgraded; s.upgradable = r.upgradable;
-      if (s.upgraded) {
-        SFX.reveal('rare');
-        st.fx.spawn(70);
+  /* Улучшение: вспышка на весь экран, коробка становится редкой и «вырастает» */
+  function evolveFx() {
+    const flash = document.createElement('div');
+    flash.className = 'gf-flashbg';
+    st.el.appendChild(flash);
+    setTimeout(() => flash.remove(), 700);
+    const wrap = p.querySelector('.gf-boxwrap');
+    if (wrap) wrap.classList.add('gf-evolve');
+  }
+
+  /* Отклик на тап: звук, тряска коробки и экрана, искры */
+  function kick(n) {
+    SFX.tapPitch(n);
+    st.fx.spawn(6 + n * 4);
+    const wrap = p.querySelector('.gf-boxwrap');
+    if (wrap) { wrap.classList.remove('gf-squish'); void wrap.offsetWidth; wrap.classList.add('gf-squish'); }
+    st.stageEl.classList.remove('gf-quake'); void st.stageEl.offsetWidth; st.stageEl.classList.add('gf-quake');
+  }
+
+  function tapUpgrade() {
+    if (shownTaps() >= 5) return;
+    s.pending++;
+    draw();
+    kick(shownTaps());
+    chain = chain.then(async () => {
+      try {
+        const r = await val(sb.rpc('gift_unit_tap', { p_id: s.id }));
+        s.taps = r.taps; s.tier = r.tier; s.upgraded = r.upgraded; s.upgradable = r.upgradable;
+        if (s.upgraded) {
+          s.pending = 0;
+          SFX.upgrade();
+          st.fx.spawn(120);
+          draw();
+          evolveFx();
+          return;
+        } else {
+          s.pending = Math.max(0, s.pending - 1);
+        }
+      } catch (err) {
+        s.pending = 0;
+        toast(ru(err));
       }
       draw();
-    } catch (err) {
-      toast(ru(err));
-    } finally {
-      s.busy = false;
-    }
+    });
   }
 
   async function openNow() {
     if (s.busy) return;
     s.busy = true;
+    await chain;                           // дождаться последних тапов, иначе прогресс потеряется
+    st.skip = false;                       // тап, которым открыли, не должен пропускать тряску
     const art = GIFT_ART[s.tier] || GIFT_ART.common;
     const rp = val(sb.rpc('gift_unit_open', { p_id: s.id }));
     rp.catch(() => {});
@@ -273,6 +312,13 @@ function unitPanel(st, unit, done) {
       s.busy = false;
     }
   }
+
+  /* Тап по любому месту экрана, кроме кнопок */
+  st.el.addEventListener('pointerdown', e => {
+    if (e.target.closest('button') || s.busy) return;
+    if (canUpgrade()) tapUpgrade();
+    else openNow();
+  });
 
   draw();
 }
