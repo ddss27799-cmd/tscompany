@@ -19,6 +19,7 @@
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="common.js"></script>
+<script src="beta.js"></script>
 <script>
 /* ============ STATE ============ */
 let me=null,chan=null,booted=false,pqT=null;
@@ -259,7 +260,7 @@ function qTiles(me){
  if(document.documentElement.dataset.xmas==='1')keys.push('calendar');
  if(me.role==='creator')keys.push('creator');
  if(isTopRole(me.role)||me.role==='admin')keys.push('panel');
- return keys.map(k=>{const a=QAPPS[k];return`<a class="qa-tile" href="${a.href}">${qIcon(k,38)}<span><b>${a.name}</b><small>${a.d}</small></span></a>`}).join('');
+ return keys.filter(k=>QAPPS[k]).map(k=>{const a=QAPPS[k];return`<a class="qa-tile" href="${a.href}">${qIcon(k,38)}<span><b>${a.name}</b><small>${a.d}</small></span></a>`}).join('');
 }
 function qLauncher(me){
  return`<div class="sec" style="padding-left:0">Приложения</div><div class="qa-grid">${qTiles(me)}</div>`;
@@ -456,5 +457,4 @@ document.addEventListener('keydown',e=>{
 });
 render();
 </script>
-<script src="beta.js"></script>
 </body></html>

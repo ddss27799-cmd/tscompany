@@ -4,6 +4,7 @@ const H = { me: null };
 
 function tileHTML(k) {
   const a = QAPPS[k];
+  if (!a) return '';
   return `<a class="qa-tile" href="${a.href}">${qIcon(k, 44)}<span><b>${a.name}</b><small>${a.d}</small></span></a>`;
 }
 
