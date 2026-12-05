@@ -1,0 +1,74 @@
+/* Оформление из NFT: рамки аватара, баннеры профиля, профиль Создателя, иконки валют.
+   Классы совпадают с ключами nft_items: .frm-<ключ рамки>, .bnr-<ключ баннера>. */
+
+/* Иконки монет и кристаллов */
+.cur-ico { width: 1.15em; height: 1.15em; object-fit: contain; vertical-align: -0.22em; display: inline-block; }
+
+/* ---------- Рамки аватара ---------- */
+/* Обёртка: кольцо рисуется за аватаром, сам аватар остаётся круглым и не обрезается */
+.avw {
+  position: relative; display: inline-grid; place-items: center; flex: none;
+  border-radius: 50%; padding: 3px; isolation: isolate;
+}
+.avw::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: -1;
+  animation: frm-spin 5s linear infinite;
+}
+.frm-frame_ice::before     { background: conic-gradient(#e8fbff, #7fd8ff, #ffffff, #56b8ff, #e8fbff); }
+.frm-frame_aurora::before  { background: conic-gradient(#3dffb0, #7b61ff, #ff5fa2, #3dffb0); animation-duration: 3s; }
+.frm-frame_galaxy::before  { background: conic-gradient(#1b0a3a, #7b61ff, #38e1ff, #ff5fa2, #1b0a3a); animation-duration: 4s; box-shadow: 0 0 14px #7b61ff88; }
+.frm-frame_crown::before   { background: conic-gradient(#ffd76a, #fff3b0, #ffb800, #ffd76a); animation: frm-spin 6s linear infinite, frm-glow 2s ease-in-out infinite; }
+.frm-creator::before       { background: conic-gradient(#ffd76a, #ff5fa2, #7b61ff, #38e1ff, #ffd76a); animation-duration: 3.5s; box-shadow: 0 0 16px #ffd76a66; }
+
+@keyframes frm-spin { to { transform: rotate(360deg); } }
+@keyframes frm-glow { 50% { filter: brightness(1.45) drop-shadow(0 0 6px #ffd76a); } }
+
+/* ---------- Баннеры профиля ---------- */
+.pbanner {
+  height: 104px; border-radius: 18px; margin: 0 0 12px; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, #7b61ff, #ff5fa2);
+}
+.pbanner::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 30%, #fff9 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 72% 62%, #fff8 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 46% 78%, #fff6 0 1px, transparent 2px);
+}
+.bnr-banner_sunset  { background: linear-gradient(120deg, #ff7e5f, #feb47b, #ff5fa2, #ff7e5f); background-size: 300% 300%; animation: bnr-flow 8s ease infinite; }
+.bnr-banner_neon    { background-color: #06121c; background-image: linear-gradient(#00ffc344 1px, transparent 1px), linear-gradient(90deg, #00ffc344 1px, transparent 1px); background-size: 22px 22px; animation: bnr-grid 6s linear infinite; }
+.bnr-banner_ice     { background: linear-gradient(120deg, #cfefff, #7fd8ff, #ffffff, #56b8ff); background-size: 300% 100%; animation: bnr-shine 5s linear infinite; }
+.bnr-banner_galaxy  { background: radial-gradient(circle at 30% 40%, #7b61ff, transparent 55%), radial-gradient(circle at 75% 60%, #ff5fa2, transparent 50%), #0b0620; animation: bnr-pulse 6s ease-in-out infinite; }
+.bnr-creator        { background: linear-gradient(120deg, #2a1a00, #ffb800, #fff3b0, #ff5fa2, #2a1a00); background-size: 300% 300%; animation: bnr-flow 6s ease infinite; }
+
+@keyframes bnr-flow  { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes bnr-shine { to { background-position: 300% 0; } }
+@keyframes bnr-grid  { to { background-position: 22px 22px, 22px 22px; } }
+@keyframes bnr-pulse { 50% { filter: brightness(1.25); } }
+
+/* Тонкая полоска баннера над строкой друга в списке «Люди» */
+.urow-w { margin-bottom: 4px; }
+.mbnr { height: 22px; border-radius: 12px 12px 0 0; margin: 0 6px -6px; opacity: .9; }
+
+/* ---------- Профиль Создателя ---------- */
+.pcard.creator-card { position: relative; }
+.cr-tag {
+  display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  padding: 2px 8px; border-radius: 999px; color: #2a1a00;
+  background: linear-gradient(90deg, #ffd76a, #fff3b0, #ffb800);
+  box-shadow: 0 0 12px #ffd76a66; margin-left: 6px; vertical-align: middle;
+}
+
+/* ---------- Превью в маркете и инвентаре ---------- */
+.nft-prev-frame { display: inline-grid; place-items: center; }
+.nft-prev-frame .av { width: 56px; height: 56px; font-size: 22px; }
+.nft-prev-banner { width: 100%; height: 56px; border-radius: 12px; }
+
+/* Мягкий вход рамок и баннеров для тех, кто отключил анимации */
+@media (prefers-reduced-motion: reduce) {
+  .avw::before, .pbanner, .bnr-banner_sunset, .bnr-banner_neon, .bnr-banner_ice,
+  .bnr-banner_galaxy, .bnr-creator { animation: none !important; }
+}
+
+/* Заглушка NFT без картинки */
+.nft-noimg { width: 96px; height: 96px; display: grid; place-items: center; font-size: 46px; border-radius: 18px; background: #ffffff10; }

@@ -13,6 +13,7 @@ const PERMS = [
 const CR = { data: null, busy: false, stage: 1 };
 
 async function load() {
+  await loadNftCatalog();
   CR.data = await val(sb.rpc('creator_overview'));
   CR.stage = (await val(sb.rpc('ny_state'))).stage;
   paint();
@@ -54,14 +55,32 @@ function assignHTML() {
     <div style="margin-top:8px">${list || ''}</div>`;
 }
 
+/* Форма NFT: картинка — ссылка. Превью показывается сразу, если ссылка не открывается — видно сразу. */
 function nftFormHTML() {
   return `<div class="adm-row" style="gap:8px;flex-wrap:wrap">
-    <input id="nk" class="field-i" placeholder="ключ" maxlength="30" style="margin:0;width:130px">
+    <input id="nk" class="field-i" placeholder="ключ (латиница)" maxlength="30" style="margin:0;width:150px">
     <input id="nt" class="field-i" placeholder="Название NFT" maxlength="60" style="margin:0;flex:1;min-width:150px">
-    <input id="nc" class="field-i" type="number" min="0" max="100" step="0.01" value="1" placeholder="Шанс %" style="margin:0;width:110px">
+    <select id="ntype" class="field-i" style="margin:0;width:160px">
+      <option value="collectible">Коллекционный</option><option value="frame">Рамка</option><option value="banner">Баннер</option>
+    </select>
+    <select id="nrar" class="field-i" style="margin:0;width:140px">
+      <option value="common">Обычный</option><option value="rare">Редкий</option><option value="epic">Эпический</option><option value="mythic">Мифический</option>
+    </select>
+    <input id="nc" class="field-i" type="number" min="0" max="100" step="0.01" value="0" placeholder="Шанс %" style="margin:0;width:110px">
     <input id="nm" class="field-i" type="number" min="1" placeholder="Тираж (пусто = без лимита)" style="margin:0;width:200px">
-    <button class="sm-b" data-a="mknft">Создать NFT</button></div>
-    <p class="hint" style="text-align:left;padding:6px 0 0">Картинку новому NFT пока нужно добавить в код (NFT_IMG в common.js). Без неё показывается значок 💎.</p>`;
+    <label class="hint" style="padding:0"><input id="ntr" type="checkbox" checked> можно передавать</label>
+  </div>
+  <div class="adm-row" style="gap:10px;align-items:center;margin-top:10px">
+    <input id="nimg" class="field-i" placeholder="Ссылка на картинку, например https://…/nft.png" style="margin:0;flex:1;min-width:220px">
+    <div id="nprev" class="nft-noimg" style="width:72px;height:72px;font-size:30px">💎</div>
+  </div>
+  <div style="margin-top:8px"><button class="sm-b" data-a="mknft">Создать NFT</button></div>
+  <p class="hint" style="text-align:left;padding:8px 0 0">Вставьте ссылку на картинку (https://). Превью справа покажет, открывается ли она. Рамки и баннеры можно без картинки: они оформляются сами.</p>
+  <div class="sec" style="padding-left:0">Сменить картинку у NFT</div>
+  <div class="adm-row" style="gap:8px;flex-wrap:wrap">
+    <input id="ik" class="field-i" placeholder="ключ NFT" maxlength="30" style="margin:0;width:150px">
+    <input id="ii" class="field-i" placeholder="новая ссылка на картинку" style="margin:0;flex:1;min-width:220px">
+    <button class="sm-g" data-a="setnftimg">Сохранить картинку</button></div>`;
 }
 
 function rollsFormHTML() {
@@ -161,8 +180,20 @@ document.addEventListener('click', async e => {
     const title = ($('#nt').value || '').trim();
     const chance = parseFloat(String($('#nc').value).replace(',', '.')) / 100;
     const maxRaw = ($('#nm').value || '').trim();
+    const img = ($('#nimg').value || '').trim();
     if (!key || !title) return toast('Укажите ключ и название');
-    return run(() => val(sb.rpc('create_nft_item', { p_key: key, p_title: title, p_chance: chance, p_max: maxRaw ? parseInt(maxRaw, 10) : null })), 'NFT создан');
+    if (img && !/^https:\/\//.test(img)) return toast('Ссылка на картинку должна начинаться с https://');
+    return run(() => val(sb.rpc('create_nft_v2', {
+      p_key: key, p_title: title, p_chance: chance, p_max: maxRaw ? parseInt(maxRaw, 10) : null,
+      p_kind: $('#ntype').value, p_rarity: $('#nrar').value, p_tradable: $('#ntr').checked,
+      p_image: img || null })), 'NFT создан');
+  }
+  if (a === 'setnftimg') {
+    const key = ($('#ik').value || '').trim().toLowerCase();
+    const img = ($('#ii').value || '').trim();
+    if (!key) return toast('Укажите ключ NFT');
+    if (img && !/^https:\/\//.test(img)) return toast('Ссылка на картинку должна начинаться с https://');
+    return run(() => val(sb.rpc('set_nft_image', { p_key: key, p_image: img || null })), 'Картинка сохранена');
   }
   if (a === 'rolls') {
     const u = ($('#ru').value || '').trim().replace(/^@/, '');
@@ -203,3 +234,11 @@ async function init() {
   await load();
 }
 init().catch(e => toast(ru(e)));
+
+document.addEventListener('input', e => {
+  if (e.target.id !== 'nimg') return;
+  const box = document.querySelector('#nprev');
+  const url = e.target.value.trim();
+  if (!url) { box.outerHTML = '<div id="nprev" class="nft-noimg" style="width:72px;height:72px;font-size:30px">💎</div>'; return; }
+  box.outerHTML = `<img id="nprev" src="${esc(url)}" alt="" style="width:72px;height:72px;object-fit:contain;border-radius:14px;background:#ffffff10" onerror="this.outerHTML='<div id=&quot;nprev&quot; class=&quot;nft-noimg&quot; style=&quot;width:72px;height:72px;font-size:30px;color:#ff6b8a&quot; title=&quot;Картинка не открывается&quot;>⚠️</div>'">`;
+});

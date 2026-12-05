@@ -16,8 +16,12 @@ const TREE_TIERS = [
 ];
 
 async function load() {
+  await loadNftCatalog();
   const [s, boxes] = await Promise.all([val(sb.rpc('ny_state')), val(sb.rpc('gift_boxes_list'))]);
   NY.s = s;
+  const { data: { user } } = await sb.auth.getUser();
+  const me = user ? await val(sb.from('profiles').select('crystals').eq('id', user.id).maybeSingle()) : null;
+  NY.s.crystals = me ? me.crystals : 0;
   NY.boxes = boxes || [];
   NY.pick = NY.pick.filter(id => NY.boxes.some(b => b.id === id));
 }
@@ -31,7 +35,8 @@ const rulesText = s => s.part === 1
   : 'Соберите 5 одинаковых или 5 разных стикеров. Подарок придёт в инвентарь.';
 
 /* Подарок с оттенком по шансу: чем лучше подарок, тем ярче */
-function giftImg(chance, cls = '') {
+function giftImg(chance, cls = '', source = '') {
+  if (source === 'combine') return `<img class="${cls}" src="gift-combined.png" alt="">`;
   const tier = chance >= 0.2 ? 3 : chance >= 0.08 ? 2 : 1;
   const hue = tier === 3 ? 'hue-rotate(60deg) saturate(1.3)' : tier === 2 ? 'hue-rotate(150deg)' : 'none';
   return `<img class="${cls}" src="christmas-gift.png" alt="" style="filter:${hue}">`;
@@ -82,16 +87,16 @@ function combineHTML() {
   const list = NY.boxes.map(b => {
     const on = NY.pick.includes(b.id);
     return `<div class="ev ${on ? 'pick' : ''}">
-      <div class="gcard" style="border:0;padding:0;background:none">${giftImg(b.chance, 'gcard-img')}
-        <div><b>Подарок</b><small>Шанс на NFT «${esc(b.title)}»: ${(b.chance * 100).toFixed(1)}% · монет: ${b.coins}</small></div></div>
+      <div class="gcard" style="border:0;padding:0;background:none">${giftImg(b.chance, 'gcard-img', b.source)}
+        <div><b>${b.source === 'combine' ? 'Комбинированный подарок' : 'Подарок'}</b><small>${b.source === 'combine' ? 'Откроется в обычный подарок. С шансом 10% его можно улучшить за 5 тапов.' : `Шанс на NFT «${esc(b.title)}»: ${(b.chance * 100).toFixed(1)}% · монет: ${b.coins}`}</small></div></div>
       <div class="foot"><span class="sp"></span>
         <button class="${on ? 'sm-b' : 'sm-g'}" data-a="pick" data-id="${b.id}">${on ? '✓ Выбран' : 'Выбрать'}</button></div></div>`;
   }).join('');
   const picked = NY.boxes.filter(b => NY.pick.includes(b.id));
   const preview = picked.length === 2
-    ? `<p class="ny-note">Результат: шанс ~${Math.min((picked[0].chance + picked[1].chance) * 80, 50).toFixed(1)}% на NFT, монет ~${(picked[0].coins + picked[1].coins) * 2 + 10}. Оба подарка исчезнут.</p>`
+    ? `<p class="ny-note">Результат: комбинированный подарок. Откроется в обычный подарок, а с шансом 10% его можно улучшить за 5 тапов. Оба подарка исчезнут.</p>`
     : `<p class="hint">Выберите два подарка. Чем лучше подарки, тем лучше результат.</p>`;
-  const result = NY.combined ? `<p class="ny-note">Создан подарок: шанс ${NY.combined.chance}%, монет ${NY.combined.coins}.</p>` : '';
+  const result = NY.combined ? `<div class="ny-combo-ready"><p class="ny-note">Создан комбинированный подарок!</p><button class="sm-b" data-a="openc" data-id="${NY.combined.id}">Открыть</button></div>` : '';
   return `${preview}<div style="margin:6px 0 10px"><button class="sm-b" data-a="combine" ${picked.length === 2 ? '' : 'disabled'}>Скомбинировать</button></div>${result}${list}`;
 }
 
@@ -104,7 +109,7 @@ function treeHTML(s) {
   const orn = '✨'.repeat(t.ornaments);
   const tiers = TREE_TIERS.map((x, i) => `<div class="log">${t.points >= x.at ? '✓' : '○'} ${x.at} очков — ${esc(x.nft)}</div>`).join('');
   const list = NY.boxes.length
-    ? NY.boxes.map(b => `<div class="ev"><div class="gcard" style="border:0;padding:0;background:none">${giftImg(b.chance, 'gcard-img')}
+    ? NY.boxes.map(b => `<div class="ev"><div class="gcard" style="border:0;padding:0;background:none">${giftImg(b.chance, 'gcard-img', b.source)}
         <div><b>Подарок</b><small>Шанс ${(b.chance * 100).toFixed(1)}% · чем лучше, тем больше очков</small></div></div>
         <div class="foot"><span class="sp"></span><button class="sm-b" data-a="treeput" data-id="${b.id}">Под ёлку</button></div></div>`).join('')
     : '<div class="hint">Подарков нет. Положите под ёлку то, что получили в игре.</div>';
@@ -149,7 +154,7 @@ function paint() {
       <a class="ib" href="games.html" title="Игры">‹</a>
       <div class="brand">${qBrand('games')}Новогодняя</div>
       <div class="sp"></div>
-      <span class="sub">🪙 ${s.coins} · 🎁 ${NY.boxes.length}</span>
+      <span class="sub">${COIN_IMG} ${s.coins} · ${CRYS_IMG} ${s.crystals ?? 0} · 🎁 ${NY.boxes.length}</span>
     </header>
     <div class="page"><div class="tabs">${tabs}</div>${bodyFor(NY.tab)}</div>
   </div>`;
@@ -202,6 +207,15 @@ document.addEventListener('click', async e => {
       await load();
       paint();
     });
+  } else if (a === 'openc') {
+    const id = el.dataset.id;
+    NY.combined = null;
+    NY.busy = true;
+    try {
+      await GIFTS.openCombined(id, async () => { await load(); paint(); });
+    } finally {
+      NY.busy = false;
+    }
   } else if (a === 'treeput') {
     await run(async () => {
       const r = await val(sb.rpc('ny_tree_put', { p_box: el.dataset.id }));

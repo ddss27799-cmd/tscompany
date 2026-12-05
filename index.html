@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0d0c1d">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="cosmetics.css">
 <link rel="stylesheet" href="christmas-pages.css"></head>
 <body>
 <div id="splash">
@@ -43,7 +44,7 @@ async function loadSocial(){
  const rel=(await val(sb.from('friendships').select('id,requester,addressee,status').or(`requester.eq.${me.id},addressee.eq.${me.id}`)))||[];
  const ids=[...new Set(rel.map(r=>r.requester===me.id?r.addressee:r.requester))];
  const pm={};
- if(ids.length){const pr=(await val(sb.from('profiles').select('id,username,display_name,avatar,role,bio').in('id',ids)))||[];pr.forEach(p=>pm[p.id]=p)}
+ if(ids.length){const pr=(await val(sb.from('profiles').select('id,username,display_name,avatar,role,bio,frame_key,banner_key').in('id',ids)))||[];pr.forEach(p=>pm[p.id]=p)}
  S.friends=[];S.incoming=[];S.outgoing=[];
  rel.forEach(r=>{const p=pm[r.requester===me.id?r.addressee:r.requester];if(!p)return;const it={fid:r.id,p};
   if(r.status==='accepted')S.friends.push(it);else if(r.addressee===me.id)S.incoming.push(it);else S.outgoing.push(it)});
@@ -56,7 +57,7 @@ async function loadCur(){
   const d=await val(sb.from('channel_posts').select('id,title,body,created_at,author_id,author:profiles!author_id(username,display_name,avatar,role)').eq('channel_id',S.cur.id).order('created_at',{ascending:false}).limit(150));
   S.posts=(d||[]).reverse();
  }else{
-  let q=sb.from('messages').select('id,body,created_at,sender_id,recipient_id,sender:profiles!sender_id(username,display_name,avatar,role)').order('created_at',{ascending:false}).limit(150);
+  let q=sb.from('messages').select('id,body,created_at,sender_id,recipient_id,sender:profiles!sender_id(username,display_name,avatar,role,frame_key)').order('created_at',{ascending:false}).limit(150);
   if(S.cur.type==='general')q=q.is('recipient_id',null);
   else q=q.or(`and(sender_id.eq.${me.id},recipient_id.eq.${S.cur.id}),and(sender_id.eq.${S.cur.id},recipient_id.eq.${me.id})`);
   S.msgs=((await val(q))||[]).reverse();
@@ -232,7 +233,7 @@ function paneHTML(){
  return`<header class="chead"><button class="ib back" data-a="back">‹</button>${av}<div class="ct"><div class="cn">${esc(S.cur.name)}${roleB(fp)}</div><div class="cs">${esc(sub)}</div></div>${canMgmt&&S.cur.type==='channel'?`<button class="ib" data-a="delch" data-id="${ch.id}" title="Удалить канал">🗑</button>`:''}</header>
  <div class="body" id="body">${bodyHTML()}</div>${comp}`;
 }
-const urow=(p,btns)=>`<div class="urow">${avEl(p,'sm')}<div class="meta"><div class="nm">${esc(nameOf(p))} ${roleB(p)}${p.banned?' <span class="rb" title="Заблокирован">🚫</span>':''}</div><div class="sub">@${esc(p.username)}</div></div>${btns}</div>`;
+const urow=(p,btns)=>`<div class="urow-w">${p.banner_key?`<div class="mbnr ${bannerKey(p)}"></div>`:''}<div class="urow">${avEl(p,'sm')}<div class="meta"><div class="nm">${esc(nameOf(p))} ${roleB(p)}${p.banned?' <span class="rb" title="Заблокирован">🚫</span>':''}</div><div class="sub">@${esc(p.username)}</div></div>${btns}</div></div>`;
 function peopleHTML(){
  const inc=S.incoming.length?`<div class="sec">Заявки в друзья</div>${S.incoming.map(f=>urow(f.p,`<button class="sm-b" data-a="accept" data-id="${f.fid}">Принять</button><button class="sm-g" data-a="unfr" data-id="${f.fid}">✕</button>`)).join('')}`:'';
  const out=S.outgoing.length?`<div class="sec">Отправлено</div>${S.outgoing.map(f=>urow(f.p,`<button class="sm-g" data-a="unfr" data-id="${f.fid}">Отменить</button>`)).join('')}`:'';
@@ -243,7 +244,7 @@ async function paintFound(){
  const el=$('#found');if(!el)return;
  const q=S.pq.replace(/[^a-zA-Z0-9_]/g,'');
  if(q.length<2){el.innerHTML=S.pq?'<div class="hint">Введи минимум 2 символа</div>':'';return}
- const data=(await val(sb.from('profiles').select('id,username,display_name,avatar,role,bio,banned').ilike('username',`%${q}%`).neq('id',me.id).limit(20)))||[];
+ const data=(await val(sb.from('profiles').select('id,username,display_name,avatar,role,bio,banned,frame_key,banner_key').ilike('username',`%${q}%`).neq('id',me.id).limit(20)))||[];
  const st=p=>{
   if(S.friends.some(f=>f.p.id===p.id))return'<span class="sub">✓ в друзьях</span>';
   const o=S.outgoing.find(f=>f.p.id===p.id);if(o)return`<button class="sm-g" data-a="unfr" data-id="${o.fid}">Отменить</button>`;
@@ -270,7 +271,7 @@ function appsModalHTML(){
 }
 function profileHTML(){
  const th=getTheme();
- return`${qLauncher(me)}<div class="pcard">${avEl(me,'lg')}<div><div class="nm">${esc(nameOf(me))} ${roleB(me)}</div><div class="sub">@${esc(me.username)} · ${RN[me.role]||'пользователь'}</div></div></div>
+ return`${qLauncher(me)}${bannerEl(me)}<div class="pcard ${me.role==='creator'?'creator-card':''}">${avEl(me,'lg')}<div><div class="nm">${esc(nameOf(me))} ${roleB(me)}</div><div class="sub">@${esc(me.username)} · ${RN[me.role]||'пользователь'}${me.role==='creator'?' <span class="cr-tag">✦ CreatorNFT</span>':''}</div></div></div>
  <div class="sec" style="padding-left:0">Аватар</div><div class="avs">${AV.map(a=>`<button class="avb ${me.avatar===a?'on':''}" data-a="setav" data-v="${a}">${a}</button>`).join('')}</div>
  <label class="sm-b" style="display:inline-block;margin:10px 0 4px;cursor:pointer">📷 Загрузить свою картинку (до 2 МБ)<input id="avf" type="file" accept="image/*" hidden></label>
  <label class="lbl">Имя<input id="pn" class="field-i" value="${esc(me.display_name||'')}" maxlength="40"></label>
@@ -288,7 +289,8 @@ function profileHTML(){
  <p class="hint" style="padding:0 0 6px;text-align:left">Новые функции до выкладывания. Появятся в меню приложений, когда вы их включите.</p>
  ${QuikBeta.features.map(f=>`<button class="sm-g" style="display:flex;justify-content:space-between;align-items:center;width:100%;margin:4px 0" onclick="QuikBeta.toggle('${f.id}');render()"><span>${f.name}</span><b>${QuikBeta.isOn(f.id)?'Вкл':'Выкл'}</b></button>`).join('')}
  <!-- beta:end -->
- <p class="hint" style="padding:8px 0 0;text-align:left">Баланс: ${me.coins||0} монет</p>
+ <p class="hint" style="padding:8px 0 0;text-align:left">Баланс: ${COIN_IMG} ${me.coins||0} · ${CRYS_IMG} ${me.crystals||0}</p>
+ <a class="sm-b" href="nft_market.html" style="display:inline-block;text-decoration:none;margin:0 0 10px">💎 NFT и рынок</a>
  <a class="sm-b" href="apps.html" style="display:inline-block;text-decoration:none;margin-top:4px">🔌 Войти через Quik на моём сайте</a><div style="height:14px"></div><button class="btn danger" data-a="logout">Выйти из аккаунта</button>`;
 }
 const newchHTML=()=>`<label class="lbl">Название<input id="cn" class="field-i" maxlength="40" placeholder="Например: Новости клуба"></label>

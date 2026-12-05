@@ -36,7 +36,7 @@ async function loadAll(){
 }
 
 /* ---------- разметка ---------- */
-function hudText(){return`🪙 ${D.me.coins} · рекорд ${D.best}`}
+function hudText(){return`${D.me.coins} монет · рекорд ${D.best}`}
 function boardHTML(){
   return D.board.map((r,i)=>`<div class="adm-row" style="${r.player===D.me.username?'color:#b59cff':''}"><div style="width:26px;color:var(--mut)">${i+1}</div><div class="meta"><div class="nm">@${esc(r.player)}</div></div><b>${r.best}</b></div>`).join('')
     ||'<div class="hint">Пока нет результатов. Будьте первым!</div>';
@@ -44,7 +44,7 @@ function boardHTML(){
 function shopHTML(){
   return Object.keys(UP).map(k=>{
     const L=D.lv[k],c=costOf(k,L);
-    const act=L>=3?'<span class="sub">макс.</span>':`<button class="sm-b" data-a="buy" data-k="${k}" ${D.me.coins<c?'disabled':''}>${c} 🪙</button>`;
+    const act=L>=3?'<span class="sub">макс.</span>':`<button class="sm-b" data-a="buy" data-k="${k}" ${D.me.coins<c?'disabled':''}>${c} ${COIN_IMG}</button>`;
     return`<div class="adm-row"><div class="meta"><div class="nm">${UP[k].name} · ${L}/3</div><div class="sub">${UP[k].desc}</div></div>${act}</div>`;
   }).join('');
 }

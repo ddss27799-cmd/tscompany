@@ -17,8 +17,15 @@ const AVATAR_PREFIX=SUPA_URL+'/storage/v1/object/public/avatars/';
 const avEl=(p,cls='')=>{
  const a=String(p.avatar||'');
  const inner=a.startsWith(AVATAR_PREFIX)?`<img src="${esc(a)}" alt="" style="width:100%;height:100%;object-fit:cover">`:esc(a||String(p.username||'?')[0].toUpperCase());
- return`<div class="av ${cls}" style="${grad(p.username||p.display_name||'x')};overflow:hidden">${inner}</div>`;
+ const av=`<div class="av ${cls}" style="${grad(p.username||p.display_name||'x')};overflow:hidden">${inner}</div>`;
+ return p.frame_key?`<span class="avw frm-${esc(p.frame_key)}">${av}</span>`:av;
 };
+/* Баннер профиля и полоска баннера у друзей (ключ из profiles.banner_key) */
+const bannerKey=p=>p&&p.banner_key?`bnr-${esc(p.banner_key)}`:'';
+const bannerEl=p=>`<div class="pbanner ${bannerKey(p)}"></div>`;
+/* Значки валют: картинки вместо эмодзи */
+const COIN_IMG='<img class="cur-ico" src="coin.png" alt="монеты">';
+const CRYS_IMG='<img class="cur-ico" src="crystal.png" alt="кристаллы">';
 const nameOf=p=>p?(p.display_name||p.username):'';
 const roleB=p=>!p?'':p.role==='creator'?'<span class="rb" title="Создатель">🌟</span>':p.role==='main_owner'?'<span class="rb" title="Главный Овнер">💎</span>':p.role==='owner'?'<span class="rb" title="Владелец">👑</span>':p.role==='admin'?'<span class="rb" title="Администратор">🛡️</span>':p.role==='moderator'?'<span class="rb" title="Модератор">🎧</span>':'';
 const RN={user:'пользователь',moderator:'модератор',admin:'администратор',owner:'владелец',main_owner:'Главный Овнер',creator:'Создатель'};
@@ -184,7 +191,28 @@ else document.addEventListener('DOMContentLoaded', initAppTheme);
 
 /* ============ NFT и подарки: картинки, открытие с анимацией, карточки в чате ============ */
 const NFT_IMG = { gift: 'christmas-gift.png', boy: 'christmas-boy.png', dino: 'christmas-dino.svg' };
-const NFT_TITLE = { gift: 'Новогодний подарок', boy: 'Мальчик Q', dino: 'Динозаврик' };
+const NFT_TITLE = { gift: 'Новогодний подарок', boy: 'Мальчик Q', dino: 'Динозаврик',
+  frame_ice: 'Ледяная рамка', frame_aurora: 'Рамка «Северное сияние»', frame_galaxy: 'Рамка «Галактика»', frame_crown: 'Рамка «Корона»',
+  banner_sunset: 'Баннер «Закат»', banner_neon: 'Баннер «Неон»', banner_ice: 'Баннер «Лёд»', banner_galaxy: 'Баннер «Галактика»',
+  creator: 'CreatorNFT' };
+const NFT_KIND = { frame_ice: 'frame', frame_aurora: 'frame', frame_galaxy: 'frame', frame_crown: 'frame',
+  banner_sunset: 'banner', banner_neon: 'banner', banner_ice: 'banner', banner_galaxy: 'banner', creator: 'creator' };
+/* Превью NFT: картинка, если есть; у рамок и баннеров — живое оформление */
+function nftArt(key, cls=''){
+  if(NFT_IMG[key])return `<img class="${cls}" src="${esc(NFT_IMG[key])}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'${cls} nft-noimg',textContent:'💎'}))">`;
+  if(NFT_KIND[key]==='banner')return `<div class="${cls} nft-prev-banner bnr-${esc(key)}"></div>`;
+  if(NFT_KIND[key]==='frame'||NFT_KIND[key]==='creator')return `<div class="${cls} nft-prev-frame"><span class="avw frm-${esc(key)}"><span class="av" style="background:#262548">★</span></span></div>`;
+  return `<div class="${cls} nft-noimg">💎</div>`;
+}
+/* Каталог NFT из базы: название, тип и ссылка на картинку. Вызывается перед показом NFT. */
+async function loadNftCatalog(){
+  const rows=await val(sb.from('nft_items').select('key,title,kind,image_url'));
+  (rows||[]).forEach(r=>{
+    NFT_TITLE[r.key]=r.title;
+    NFT_KIND[r.key]=r.kind;
+    if(r.image_url)NFT_IMG[r.key]=r.image_url;else delete NFT_IMG[r.key];
+  });
+}
 
 /* Открытие: коробка трясётся, лопается, летят искры, появляется результат.
    coins — если NFT не выпал. */

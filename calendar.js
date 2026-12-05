@@ -109,7 +109,7 @@ function paint() {
       <div class="sp"></div>
       <a class="sm-g" href="inventory.html" style="text-decoration:none">🎒 Инвентарь</a>
       <a class="sm-g" href="games.html" style="text-decoration:none">🎮 Игры</a>
-      <span class="sub">🪙 ${CAL.coins}</span>
+      <span class="sub">${COIN_IMG} ${CAL.coins}</span>
     </header>
     <div class="page"><div class="tabs">${tabs}</div>${body}</div>
   </div>`;

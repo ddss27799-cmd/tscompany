@@ -1,0 +1,82 @@
+/* Открытие подарков: тряска → вспышка → лучи → карточка приза (в духе звёздных дропов) */
+.gf-overlay {
+  position: fixed; inset: 0; z-index: 900; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 42%, #2a1b5e 0%, #0a0818 70%);
+  opacity: 0; transition: opacity .25s ease; overflow: hidden; touch-action: manipulation;
+}
+.gf-overlay.in { opacity: 1; }
+.gf-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.gf-top { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 14px; z-index: 3; }
+.gf-mute {
+  width: 42px; height: 42px; border-radius: 50%; border: 0; cursor: pointer; font-size: 18px;
+  background: #ffffff1f; color: #fff; backdrop-filter: blur(6px);
+}
+
+.gf-stage { position: relative; width: min(92vw, 420px); min-height: 420px; display: grid; place-items: center; }
+.gf-rays {
+  position: absolute; left: 50%; top: 42%; width: 620px; height: 620px; margin: -310px 0 0 -310px;
+  background: repeating-conic-gradient(from 0deg, #ffd76a33 0 8deg, transparent 8deg 22deg);
+  border-radius: 50%; opacity: .35; animation: gf-spin 14s linear infinite; pointer-events: none;
+  mask-image: radial-gradient(circle, #000 20%, transparent 65%); -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 65%);
+}
+.gf-stage.flash .gf-rays { opacity: 1; }
+@keyframes gf-spin { to { transform: rotate(360deg); } }
+
+.gf-box { position: absolute; top: 40px; width: 230px; height: auto; z-index: 2; filter: drop-shadow(0 18px 28px #0009); }
+.gf-shake { animation: gf-shake .12s linear infinite; }
+@keyframes gf-shake {
+  0% { transform: translate(0, 0) rotate(0); }
+  25% { transform: translate(-4px, 1px) rotate(-2deg); }
+  50% { transform: translate(4px, -1px) rotate(2deg); }
+  75% { transform: translate(-3px, 2px) rotate(-1deg); }
+  100% { transform: translate(0, 0) rotate(0); }
+}
+.gf-burst { animation: gf-burst .42s cubic-bezier(.2, .8, .3, 1) forwards; }
+@keyframes gf-burst {
+  0% { transform: scale(1); filter: brightness(1) drop-shadow(0 18px 28px #0009); }
+  40% { transform: scale(1.35); filter: brightness(2.4) drop-shadow(0 0 40px #ffd76a); }
+  100% { transform: scale(1.9); opacity: 0; filter: brightness(3) blur(4px); }
+}
+
+.gf-panel { position: relative; z-index: 3; width: 100%; text-align: center; color: #fff; transition: opacity .2s; }
+.gf-panel.gf-hide { opacity: 0; pointer-events: none; }
+
+/* Обычный подарок (с возможностью улучшения) */
+.gf-unit-box { width: 220px; max-width: 62vw; height: auto; cursor: default; user-select: none; filter: drop-shadow(0 16px 26px #0008); margin-top: 20px; }
+.gf-tappable { cursor: pointer; animation: gf-float 2.4s ease-in-out infinite; }
+@keyframes gf-float { 50% { transform: translateY(-8px); } }
+.gf-hit { animation: gf-hit .22s ease-out; }
+@keyframes gf-hit { 40% { transform: scale(.9) rotate(-3deg); } 100% { transform: scale(1); } }
+.gf-unit h2 { margin: 10px 0 4px; font-size: 22px; }
+.gf-sub { color: #d8d3ff; font-size: 14px; margin: 0 0 12px; padding: 0 12px; }
+.gf-bar { width: min(260px, 72vw); height: 10px; border-radius: 999px; background: #ffffff22; margin: 0 auto; overflow: hidden; }
+.gf-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd76a, #ff5fa2); transition: width .25s ease; border-radius: 999px; }
+.gf-count { font-size: 13px; color: #d8d3ff; margin: 6px 0 14px; }
+.gf-acts { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+.gf-acts .btn, .gf-acts .sm-g { min-width: 130px; }
+
+/* Карточка приза */
+.gf-prize-card {
+  --rc: #ffd76a; display: inline-flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 22px 26px 20px; min-width: min(300px, 86vw); border-radius: 26px;
+  background: linear-gradient(180deg, #ffffff14, #ffffff06); border: 1px solid var(--rc);
+  box-shadow: 0 0 40px color-mix(in srgb, var(--rc) 45%, transparent), inset 0 0 30px color-mix(in srgb, var(--rc) 14%, transparent);
+  animation: gf-pop .5s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+@keyframes gf-pop { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.gf-rarity {
+  font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700;
+  color: var(--rc); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--rc);
+}
+.gf-prize-art { width: 150px; height: 150px; object-fit: contain; margin: 4px 0; filter: drop-shadow(0 0 18px var(--rc)); animation: gf-bob 2.2s ease-in-out infinite; }
+@keyframes gf-bob { 50% { transform: translateY(-6px) scale(1.04); } }
+.gf-prize-card h2 { margin: 2px 0 0; font-size: 20px; }
+.gf-title { margin: 0; font-size: 16px; color: #fff; font-weight: 600; }
+.gf-bal { margin: 6px 0 0; font-size: 13px; color: #d8d3ff; }
+.gf-prize-card .btn { margin-top: 12px; min-width: 160px; }
+
+/* Для тех, кто отключил анимации: сразу показываем результат */
+@media (prefers-reduced-motion: reduce) {
+  .gf-shake, .gf-burst, .gf-rays, .gf-prize-art, .gf-tappable, .gf-prize-card { animation: none !important; }
+  .gf-box { display: none; }
+}

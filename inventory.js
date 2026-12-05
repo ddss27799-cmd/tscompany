@@ -1,18 +1,40 @@
 /* Инвентарь: неоткрытые подарки и NFT. Подарки и NFT можно отправить другому пользователю,
    он получит их и увидит карточку в чате. Передача проверяется на сервере (send_gift_to). */
-const INV = { tab: 'gifts', boxes: [], nfts: [], busy: false };
+const INV = { tab: 'gifts', boxes: [], units: [], nfts: [], busy: false };
 
 async function load() {
-  const [b, n] = await Promise.all([
+  await loadNftCatalog();
+  const [b, n, u] = await Promise.all([
     val(sb.rpc('gift_boxes_list')),
     val(sb.rpc('nft_inventory')),
+    val(sb.rpc('gift_units_list')),
   ]);
   INV.boxes = b || [];
+  INV.units = u || [];
   INV.nfts = n || [];
   paint();
 }
 
+/* Комбинированный подарок: открывается в обычный, как в комбинаторе */
+function comboCard(b) {
+  return `<div class="ev">
+    <div class="task-top"><span>Комбинированный подарок</span><span class="reward">10% на улучшение</span></div>
+    <div class="gcard" style="border:0;padding:0;background:none"><img class="gcard-img" src="gift-combined.png" alt="">
+      <div><b>Комбинированный подарок</b><small>Откроется в обычный подарок. С шансом 10% его можно улучшить за 5 тапов.</small></div></div>
+    <div class="foot"><span class="sp"></span><button class="sm-b" data-a="opencombo" data-id="${b.id}">Открыть</button></div></div>`;
+}
+
+/* Обычный подарок из комбинатора: открыть сразу или улучшить тапами (если можно) */
+function unitCard(u) {
+  return `<div class="ev">
+    <div class="task-top"><span>${u.upgraded ? 'Редкий подарок' : 'Обычный подарок'}</span><span class="reward">${u.upgradable && !u.upgraded ? '✨ можно улучшить' : ''}</span></div>
+    <div class="gcard" style="border:0;padding:0;background:none"><img class="gcard-img" src="${GIFT_ART[u.tier] || GIFT_ART.common}" alt="">
+      <div><b>${u.upgraded ? 'Редкий подарок' : 'Обычный подарок'}</b><small>${u.upgradable && !u.upgraded ? 'Тапните 5 раз, чтобы улучшить, или откройте сразу.' : 'Откройте, чтобы узнать приз.'}</small></div></div>
+    <div class="foot"><span class="sp"></span><button class="sm-b" data-a="openunit" data-id="${u.id}">Открыть</button></div></div>`;
+}
+
 function giftCard(b) {
+  if (b.source === 'combine') return comboCard(b);
   const coins = b.coins ? `+${b.coins} монет · ` : '';
   return `<div class="ev">
     <div class="task-top"><span>Подарок</span><span class="reward">${coins}шанс ${(b.chance * 100).toFixed(1)}%</span></div>
@@ -25,19 +47,24 @@ function giftCard(b) {
 }
 
 function nftCard(n) {
+  const state = n.equipped ? 'Надет' : n.listed ? 'На продаже' : !n.tradable ? 'Не передаётся' : '';
+  const send = n.tradable && !n.equipped && !n.listed
+    ? `<button class="sm-g inv-send" data-a="send" data-kind="nft" data-id="${n.id}" data-t="${esc(n.title)} #${n.serial}">Отправить</button>` : '';
   return `<div class="nft-card">
-    <img src="${esc(NFT_IMG[n.key] || '')}" alt="">
-    <b>${esc(n.title)}</b><small>#${n.serial}</small>
-    <button class="sm-g inv-send" data-a="send" data-kind="nft" data-id="${n.id}" data-t="${esc(n.title)} #${n.serial}">Отправить</button>
+    ${nftArt(n.key, '')}
+    <b>${esc(n.title)}</b><small>#${n.serial}${state ? ' · ' + state : ''}</small>
+    ${send}
   </div>`;
 }
 
 function paint() {
-  const tabs = [['gifts', `🎁 Подарки${INV.boxes.length ? ' · ' + INV.boxes.length : ''}`], ['nft', `💎 NFT${INV.nfts.length ? ' · ' + INV.nfts.length : ''}`]]
+  const giftsCount = INV.boxes.length + INV.units.length;
+  const tabs = [['gifts', `🎁 Подарки${giftsCount ? ' · ' + giftsCount : ''}`], ['nft', `💎 NFT${INV.nfts.length ? ' · ' + INV.nfts.length : ''}`]]
     .map(([k, t]) => `<button class="tab-b ${INV.tab === k ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('');
   let body;
   if (INV.tab === 'gifts') {
-    body = INV.boxes.map(giftCard).join('') || '<div class="hint">Подарков нет. Их дарят администрация Quik и динозаврик.</div>';
+    body = INV.units.map(unitCard).join('') + INV.boxes.map(giftCard).join('')
+      || '<div class="hint">Подарков нет. Их дарят администрация Quik и динозаврик.</div>';
   } else {
     body = INV.nfts.length
       ? `<div class="nft-grid">${INV.nfts.map(nftCard).join('')}</div>`
@@ -47,6 +74,8 @@ function paint() {
     <header class="topbar">
       <a class="ib" href="index.html" title="В чаты">‹</a>
       <div class="brand">${qBrand('inventory')}Инвентарь</div>
+      <div class="sp"></div>
+      <a class="sm-g" href="nft_market.html" style="text-decoration:none;padding:8px 12px">💎 Рынок</a>
     </header>
     <div class="page"><div class="tabs">${tabs}</div>${body}</div>
   </div>`;
@@ -91,6 +120,17 @@ document.addEventListener('click', async e => {
   const el = e.target.closest('[data-a]');
   if (!el || INV.busy) return;
   if (el.dataset.a === 'send') return sendDialog(el.dataset.kind, el.dataset.id, el.dataset.t);
+  if (el.dataset.a === 'opencombo') {
+    INV.busy = true;
+    try { await GIFTS.openCombined(el.dataset.id, load); }
+    finally { INV.busy = false; }
+    return;
+  }
+  if (el.dataset.a === 'openunit') {
+    const unit = INV.units.find(x => x.id === el.dataset.id);
+    if (unit) GIFTS.openUnit(unit, load);
+    return;
+  }
   if (el.dataset.a === 'open') {
     INV.busy = true;
     el.disabled = true;
