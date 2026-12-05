@@ -5,7 +5,7 @@ async function load(){
   const{data:{session}}=await sb.auth.getSession();
   E.me=null;
   if(session){E.me=(await sb.from('profiles').select('id,username,role').eq('id',session.user.id).maybeSingle()).data||null}
-  E.owner=E.me?.role==='owner';
+  E.owner=isTopRole(E.me?.role);
   E.events=(await val(sb.from('events').select('id,title,body,starts_at').order('starts_at',{ascending:true})))||[];
   const signs=(await val(sb.from('event_signups').select('event_id,user_id')))||[];
   E.counts={};E.mine=new Set();

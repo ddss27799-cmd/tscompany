@@ -44,8 +44,9 @@ async function reloadMembers(){
     .select('role,profile:profiles!user_id(id,username,display_name,avatar,role)')
     .eq('space_id',SP.sp.id).order('joined_at')))||[];
   const mine=SP.members.find(m=>m.profile&&m.profile.id===SP.me.id);
-  SP.isOwner=mine?.role==='owner';
-  SP.isManager=mine?.role==='owner'||mine?.role==='admin';
+  const top=SP.me?.role==='main_owner';
+  SP.isOwner=mine?.role==='owner'||top;
+  SP.isManager=mine?.role==='owner'||mine?.role==='admin'||top;
 }
 async function loadEvents(){
   const id=SP.sp.id;

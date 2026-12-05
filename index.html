@@ -21,7 +21,7 @@
 <script>
 /* ============ STATE ============ */
 let me=null,chan=null,booted=false,pqT=null;
-const isStaff=()=>!!me&&(me.role==='owner'||me.role==='admin');
+const isStaff=()=>!!me&&(isTopRole(me.role)||me.role==='admin');
 const S={am:'login',au:'',ap:'',aerr:'',busy:false,cur:null,q:'',pq:'',friends:[],incoming:[],outgoing:[],channels:[],msgs:[],posts:[],modal:null,draft:'',pt:''};
 const profileOf=id=>{const f=S.friends.find(x=>x.p.id===id);return f?f.p:null};
 
@@ -132,6 +132,8 @@ async function onSession(session){
  }else{me=null;stopRT()}
  render();
 }
+/* смена темы: перерисовать плитки приложений */
+window.addEventListener('quik-theme',()=>{try{if(typeof render==='function')render()}catch(e){}});
 function hideSplash(){const s=$('#splash');if(!s)return;s.classList.add('hide');setTimeout(()=>s.remove(),700)}
 sb.auth.onAuthStateChange((ev,session)=>{
  setTimeout(async()=>{
@@ -246,14 +248,15 @@ async function paintFound(){
   const i=S.incoming.find(f=>f.p.id===p.id);if(i)return`<button class="sm-b" data-a="accept" data-id="${i.fid}">Принять</button>`;
   return`<button class="sm-b" data-a="addf" data-id="${p.id}">＋ Добавить</button>`;
  };
- const ban=p=>!['owner','admin'].includes(me.role)||(me.role==='admin'&&['owner','admin'].includes(p.role))?'':(p.banned?`<button class="sm-g" data-a="unban" data-id="${p.id}">Разбан</button>`:`<button class="sm-g" data-a="ban" data-id="${p.id}" style="color:#ff6b8a">🚫 Бан</button>`);
+ const ban=p=>!['owner','main_owner','admin'].includes(me.role)||(me.role==='admin'&&['owner','main_owner','admin'].includes(p.role))?'':(p.banned?`<button class="sm-g" data-a="unban" data-id="${p.id}">Разбан</button>`:`<button class="sm-g" data-a="ban" data-id="${p.id}" style="color:#ff6b8a">🚫 Бан</button>`);
  el.innerHTML=(data.length?'':'<div class="hint">Никого не нашли</div>')+data.map(p=>urow(p,st(p)+ban(p))).join('');
 }
 function qTiles(me){
  const keys=['support','events','dino','market','invite','auth','tokens','quikid'];
  if(QuikBeta.isOn('builder'))keys.push('builder');
  if(QuikBeta.isOn('store'))keys.push('store');
- if(me.role==='owner'||me.role==='admin')keys.push('panel');
+ if(document.documentElement.dataset.xmas==='1')keys.push('calendar');
+ if(isTopRole(me.role)||me.role==='admin')keys.push('panel');
  return keys.map(k=>{const a=QAPPS[k];return`<a class="qa-tile" href="${a.href}">${qIcon(k,38)}<span><b>${a.name}</b><small>${a.d}</small></span></a>`}).join('');
 }
 function qLauncher(me){
@@ -377,7 +380,7 @@ async function act(a,el,id,v){
   }
   case 'ban':
   case 'unban':{
-   if(!['owner','admin'].includes(me.role))return;
+   if(!['owner','main_owner','admin'].includes(me.role))return;
    const{error}=await sb.from('profiles').update({banned:a==='ban'}).eq('id',id);
    if(error)throw error;
    toast(a==='ban'?'Пользователь заблокирован':'Пользователь разблокирован');

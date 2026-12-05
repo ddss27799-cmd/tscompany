@@ -20,8 +20,10 @@ const avEl=(p,cls='')=>{
  return`<div class="av ${cls}" style="${grad(p.username||p.display_name||'x')};overflow:hidden">${inner}</div>`;
 };
 const nameOf=p=>p?(p.display_name||p.username):'';
-const roleB=p=>!p?'':p.role==='owner'?'<span class="rb" title="Владелец">👑</span>':p.role==='admin'?'<span class="rb" title="Администратор">🛡️</span>':p.role==='moderator'?'<span class="rb" title="Модератор">🎧</span>':'';
-const RN={user:'пользователь',moderator:'модератор',admin:'администратор',owner:'владелец'};
+const roleB=p=>!p?'':p.role==='main_owner'?'<span class="rb" title="Главный Овнер">💎</span>':p.role==='owner'?'<span class="rb" title="Владелец">👑</span>':p.role==='admin'?'<span class="rb" title="Администратор">🛡️</span>':p.role==='moderator'?'<span class="rb" title="Модератор">🎧</span>':'';
+const RN={user:'пользователь',moderator:'модератор',admin:'администратор',owner:'владелец',main_owner:'Главный Овнер'};
+/* Владелец Quik или Главный Овнер: все права владельца */
+const isTopRole=r=>r==='owner'||r==='main_owner';
 const MARK=id=>`<svg viewBox="0 0 120 120"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f7bff"/><stop offset="1" stop-color="#ff5fa2"/></linearGradient></defs><rect width="120" height="120" rx="34" fill="url(#${id})"/><path transform="translate(18.55 90.60) scale(0.10337 -0.10337)" d="M562 -120 472 1Q432 -7 394 -7Q295 -7 212.5 39.0Q130 85 81.5 167.5Q33 250 33 353Q33 456 81.5 538.0Q130 620 212.5 666.0Q295 712 394 712Q493 712 575.5 666.0Q658 620 705.5 538.0Q753 456 753 353Q753 263 716.5 188.5Q680 114 615 65L769 -120ZM394 149Q478 149 528.5 205.0Q579 261 579 353Q579 446 528.5 501.5Q478 557 394 557Q309 557 258.5 502.0Q208 447 208 353Q208 260 258.5 204.5Q309 149 394 149Z" fill="#fff"/></svg>`;
 const val=async p=>{const{data,error}=await p;if(error)throw error;return data};
 function ru(e){const m=String(e?.message||e||'');
@@ -57,6 +59,7 @@ const QAPPS = {
   tokens:  { name: 'API-токены',       d: 'Доступ к данным из кода',   c: ['#8a8fa3', '#c9cde0'], href: 'tokens.html',      g: '<circle cx="8" cy="12" r="3.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M11.5 12H20M17 12v3M20 12v2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' },
   support: { name: 'Поддержка',        d: 'Обращения к команде',       c: ['#20b2aa', '#7fe3dc'], href: 'support.html',     g: '<path d="M5 14v-2a7 7 0 0114 0v2" fill="none" stroke="#fff" stroke-width="2"/><rect x="4" y="13" width="4" height="6" rx="1.5" fill="#fff"/><rect x="16" y="13" width="4" height="6" rx="1.5" fill="#fff"/>' },
   quikid:  { name: 'Войти через Quik', d: 'Подключить свой сайт',      c: ['#7b61ff', '#ff5fa2'], href: 'apps.html',        g: '<circle cx="11" cy="11" r="6" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M15.5 15.5L20 20" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>' },
+  calendar:{ name: 'Новогодний календарь', d: 'Адвент и задания',   c: ['#e0313b', '#1fa15a'], href: 'calendar.html',   g: '<rect x="4" y="8" width="16" height="12" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M4 12h16M12 8v12" stroke="#fff" stroke-width="2"/><path d="M12 8c-2-3-6-3-6-1s4 1 6 1zm0 0c2-3 6-3 6-1s-4-1-6-1z" fill="none" stroke="#fff" stroke-width="2"/>' },
   panel:   { name: 'Панель',           d: 'Администрация Quik',        c: ['#f5b82e', '#ffe08a'], href: 'owner.html',       g: '<path d="M4 17L3 8l5 4 4-6 4 6 5-4-1 9H4z" fill="#fff"/>' },
 };
 /* Иконка приложения: цветной квадрат со своим символом */
@@ -101,3 +104,76 @@ function loginGateHTML(key, title, text) {
   </div></div>`;
 }
 
+
+
+/* ============ НОВОГОДНЯЯ ТЕМА (одна на всех, меняет Главный Овнер) ============ */
+/* Классическая тема остаётся как была. Новогодняя подключает christmas-theme.css, картинки и календарь. */
+const XMAS_ICON_192 = 'christmas-icon-192.png';
+const XMAS_ICON_512 = 'christmas-icon-512.png';
+window.__appTheme = window.__appTheme || 'classic';
+
+async function swapManifest(on) {
+  const link = document.querySelector('link[rel=manifest]');
+  if (!link) return;
+  if (!link.dataset.orig) link.dataset.orig = link.getAttribute('href');
+  if (!on) { link.href = link.dataset.orig; return; }
+  try {
+    const base = new URL('.', location.href).href;
+    const j = await (await fetch(link.dataset.orig)).json();
+    j.start_url = base;
+    j.scope = base;
+    j.icons = [
+      { src: new URL(XMAS_ICON_192, base).href, sizes: '192x192', type: 'image/png' },
+      { src: new URL(XMAS_ICON_512, base).href, sizes: '512x512', type: 'image/png' },
+    ];
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(j)], { type: 'application/manifest+json' }));
+  } catch (e) {}
+}
+
+function applyAppTheme(name) {
+  const on = name === 'christmas';
+  try { localStorage.quik_app_theme = on ? 'christmas' : 'classic'; } catch (e) {}
+  const changed = window.__appTheme !== (on ? 'christmas' : 'classic');
+  window.__appTheme = on ? 'christmas' : 'classic';
+  document.documentElement.dataset.xmas = on ? '1' : '0';
+
+  let css = document.getElementById('christmas-theme-link');
+  if (on && !css) {
+    css = document.createElement('link');
+    css.id = 'christmas-theme-link'; css.rel = 'stylesheet'; css.href = 'christmas-theme.css';
+    document.head.appendChild(css);
+  } else if (!on && css) css.remove();
+
+  const mark = document.querySelector('#splash .mark');
+  if (mark) {
+    let img = mark.querySelector('.xmas-img');
+    if (on && !img) {
+      img = document.createElement('img');
+      img.className = 'xmas-img'; img.alt = ''; img.src = XMAS_ICON_512;
+      mark.appendChild(img);
+    } else if (!on && img) img.remove();
+  }
+
+  const icon = document.querySelector('link[rel=icon]');
+  if (icon) {
+    icon.href = on ? XMAS_ICON_192 : 'icon.svg';
+    icon.type = on ? 'image/png' : 'image/svg+xml';
+  }
+  swapManifest(on);
+  if (changed) window.dispatchEvent(new CustomEvent('quik-theme', { detail: window.__appTheme }));
+}
+
+function initAppTheme() {
+  /* Сразу берём последнюю известную тему, чтобы не было мигания, потом сверяем с базой */
+  applyAppTheme(localStorage.quik_app_theme === 'christmas' ? 'christmas' : 'classic');
+  sb.rpc('get_app_theme').then(({ data }) => {
+    if (data) applyAppTheme(data === 'christmas' ? 'christmas' : 'classic');
+  }).catch(() => {});
+  /* Смена темы главным овнером приходит всем открытым вкладкам сразу */
+  sb.channel('app-theme')
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'app_settings', filter: 'key=eq.app_theme' },
+      p => applyAppTheme(p.new && p.new.value === 'christmas' ? 'christmas' : 'classic'))
+    .subscribe();
+}
+if (document.body) initAppTheme();
+else document.addEventListener('DOMContentLoaded', initAppTheme);

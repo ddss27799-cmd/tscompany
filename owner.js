@@ -1,5 +1,6 @@
 /* Панель владельца и администрации: роли, баны, журнал, подарочные коды, мессенджеры */
 const ROLES=['user','moderator','admin','owner'];
+let THEME='classic';
 const O={me:null,users:[],log:[],gifts:[],spaces:[],q:''};
 
 async function loadGifts(){
@@ -42,11 +43,11 @@ async function loadLog(){
 }
 function usersHTML(){
   if(!O.users.length)return'<div class="hint">Никого не нашли</div>';
-  const isOwner=O.me.role==='owner';
+  const isOwner=isTopRole(O.me.role);
   return O.users.map(p=>{
     const isMe=p.id===O.me.id;
-    const canBan=!isMe&&(isOwner||!['owner','admin'].includes(p.role));
-    const roleCtl=isOwner&&!isMe
+    const canBan=!isMe&&(isOwner||!['owner','main_owner','admin'].includes(p.role));
+    const roleCtl=isOwner&&!isMe&&p.role!=='main_owner'
       ?`<select class="field-i" data-a="role" data-id="${p.id}" style="width:auto;margin:0;padding:8px 10px">${ROLES.map(r=>`<option value="${r}" ${p.role===r?'selected':''}>${RN[r]}</option>`).join('')}</select>`
       :`<span class="sub">${RN[p.role]||p.role}</span>`;
     const ban=canBan?(p.banned
@@ -58,17 +59,18 @@ function usersHTML(){
 function logHTML(){
   if(!O.log.length)return'<div class="hint">Действий пока нет</div>';
   return O.log.map(l=>{
-    const what=l.action==='role'?`роль → ${esc(RN[l.value]||l.value)}`:(l.value==='true'?'бан':'разбан');
+    const what=l.action==='theme'?`тема → ${l.value==='christmas'?'новогодняя':'классическая'}`:l.action==='role'?`роль → ${esc(RN[l.value]||l.value)}`:(l.value==='true'?'бан':'разбан');
     return`<div class="log">${dayL(l.created_at)} ${tm(l.created_at)} · @${esc(l.actor?.username||'система')} → @${esc(l.target?.username||'?')}: ${what}</div>`;
   }).join('');
 }
 function paint(){
-  const isOwner=O.me.role==='owner';
+  const isOwner=isTopRole(O.me.role);
   $('#app').innerHTML=`<div class="page-wrap"><header class="topbar"><a class="ib" href="index.html" title="В чаты">‹</a><div class="brand">${qBrand('panel')}Панель</div><div class="sp"></div><span class="sub">${RN[O.me.role]}</span></header>
   <div class="page">
     <div class="sec" style="padding-left:0">Пользователи</div>
     <input class="search" placeholder="Поиск по логину" value="${esc(O.q)}" data-in="uq">
     <div id="ulist" style="margin-top:8px">${usersHTML()}</div>
+    ${O.me.role==='main_owner'?`<div class="sec" style="padding-left:0">Оформление</div>${themeHTML()}`:''}
     ${isOwner?`<div class="sec" style="padding-left:0">Мессенджеры</div>${spacesHTML()}
       <div class="sec" style="padding-left:0">Подарочные коды</div>${giftsHTML()}
       <div class="sec" style="padding-left:0">Журнал действий</div><div id="llist">${logHTML()}</div>`:''}
@@ -76,7 +78,7 @@ function paint(){
 }
 async function refresh(){
   await loadUsers();
-  if(O.me.role==='owner')await loadLog();
+  if(isTopRole(O.me.role))await loadLog();
   const u=$('#ulist');if(u)u.innerHTML=usersHTML();
   const l=$('#llist');if(l)l.innerHTML=logHTML();
 }
@@ -117,6 +119,14 @@ document.addEventListener('click',async e=>{
       catch(err){toast(el.dataset.v)}
       return;
     }
+    if(a==='theme'){
+      const next=el.dataset.v;
+      if(!confirm(next==='christmas'?'Включить новогоднюю тему для всех пользователей?':'Вернуть классическую тему для всех?'))return;
+      const{error}=await sb.rpc('set_app_theme',{p_theme:next});
+      if(error)throw error;
+      THEME=next;toast('Тема обновлена у всех');
+      return paint();
+    }
     if(a!=='ban'&&a!=='unban')return;
     const{error}=await sb.from('profiles').update({banned:a==='ban'}).eq('id',id);
     if(error)throw error;
@@ -142,17 +152,27 @@ document.addEventListener('input',e=>{
   qT=setTimeout(()=>refresh().catch(()=>{}),250);
 });
 
+async function loadTheme(){
+  try{const{data}=await sb.rpc('get_app_theme');THEME=data==='christmas'?'christmas':'classic'}catch(e){}
+}
+function themeHTML(){
+  const on=THEME==='christmas';
+  return `<div class="ev"><div class="txt">Сейчас: <b>${on?'🎄 Новогодняя':'Классическая'}</b>. Тема меняется для всех сразу. Классическая тема тоже остаётся доступной.</div>
+    <div class="foot"><button class="sm-b" data-a="theme" data-v="${on?'classic':'christmas'}">${on?'Вернуть классическую':'🎄 Включить новогоднюю'}</button></div></div>`;
+}
+
 async function init(){
   const{data:{session}}=await sb.auth.getSession();
   if(!session){$('#app').innerHTML=loginGateHTML('panel','Панель Quik','Панель доступна владельцу и администрации. Войдите, чтобы продолжить.');return}
   const{data}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
-  if(!data||!['owner','admin'].includes(data.role)){
+  if(!data||!['owner','main_owner','admin'].includes(data.role)){
     $('#app').innerHTML=`<div class="page-wrap"><div class="page"><h2>Нет доступа</h2><p class="hint">Панель доступна владельцу и администрации.</p><a class="btn" href="index.html">В чаты</a></div></div>`;
     return;
   }
   O.me=data;
+  await loadTheme();
   await loadUsers();
-  if(O.me.role==='owner'){await loadLog();await loadGifts();await loadSpaces()}
+  if(isTopRole(O.me.role)){await loadLog();await loadGifts();await loadSpaces()}
   paint();
 }
 init().catch(e=>toast(ru(e)));

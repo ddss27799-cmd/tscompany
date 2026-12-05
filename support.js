@@ -1,5 +1,5 @@
 /* Поддержка: обращение пользователя и панель сотрудников */
-const STAFF=['owner','admin','moderator'];
+const STAFF=['owner','main_owner','admin','moderator'];
 const P={me:null,staff:false,tickets:[],cur:null,msgs:[],draft:''};
 let rt=null;
 

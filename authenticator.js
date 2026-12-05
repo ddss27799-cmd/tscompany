@@ -16,7 +16,7 @@ function loginHTML(){
 }
 async function checkRole(uid){
   const p=await val(AUTH.from('profiles').select('username,role').eq('id',uid).maybeSingle());
-  if(!p||!['owner','admin'].includes(p.role))return null;
+  if(!p||!['owner','main_owner','admin'].includes(p.role))return null;
   return p;
 }
 

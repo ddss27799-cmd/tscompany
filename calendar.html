@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Новогодний календарь · Quik</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#0d0c1d">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui.css">
+<style>
+.tabs{display:flex;gap:8px;margin:4px 0 14px;flex-wrap:wrap}
+.tab-b{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:10px 14px;border-radius:999px;font:inherit;cursor:pointer}
+.tab-b.on{background:var(--grad);color:#fff;border-color:transparent}
+.adv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.adv{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;min-height:88px;cursor:default}
+.adv b{font-size:20px}
+.adv span{font-size:18px}
+.adv small{font-size:11px;color:var(--mut)}
+.adv.today{background:var(--grad);color:#fff;cursor:pointer;animation:adv-pulse 1.8s ease-in-out infinite}
+.adv.today small{color:#fff}
+.adv.done{border-color:#1fa15a}
+.adv.lock,.adv.missed{opacity:.5}
+@keyframes adv-pulse{50%{transform:scale(1.04)}}
+.task-top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-bottom:6px}
+.reward{color:var(--acc2,#ff5fa2);font-weight:700}
+.task.ok{opacity:.85}
+.done-tag{color:#1fa15a;font-weight:700}
+.nft-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.nft-card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:var(--tx)}
+.nft-card img{width:100%;max-width:120px;aspect-ratio:1;object-fit:contain}
+.nft-card small{color:var(--mut)}
+.rv{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:999;padding:20px}
+.rv-card{background:var(--card);color:var(--tx);border-radius:24px;padding:24px;text-align:center;max-width:320px;width:100%;box-shadow:var(--shadow)}
+.rv-card img{width:180px;height:180px;object-fit:contain}
+</style>
+</head>
+<body class="plain">
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="common.js"></script>
+<script src="calendar.js"></script>
+</body></html>

@@ -1,5 +1,5 @@
 /* Главная Quik: выбор приложения. Вход — логином и паролем или через Quik. */
-const HOME_KEYS = ['chat', 'events', 'dino', 'market', 'invite', 'auth', 'tokens', 'support', 'quikid', 'panel'];
+const HOME_KEYS = ['chat', 'events', 'calendar', 'dino', 'market', 'invite', 'auth', 'tokens', 'support', 'quikid', 'panel'];
 const H = { me: null };
 
 function tileHTML(k) {
@@ -8,8 +8,9 @@ function tileHTML(k) {
 }
 
 function paint() {
-  const staff = !!H.me && ['owner', 'admin'].includes(H.me.role);
-  const keys = HOME_KEYS.filter(k => k !== 'panel' || staff);
+  const staff = !!H.me && (isTopRole(H.me.role) || H.me.role === 'admin');
+  const xmas = document.documentElement.dataset.xmas === '1';
+  const keys = HOME_KEYS.filter(k => (k !== 'panel' || staff) && (k !== 'calendar' || xmas));
   const acc = H.me
     ? `<div class="home-acc">${avEl(H.me, 'sm')}<div><div class="nm">${esc(nameOf(H.me))}</div><div class="sub">@${esc(H.me.username)}</div></div></div>`
     : '';
@@ -47,5 +48,7 @@ document.addEventListener('click', async e => {
   H.me = null;
   paint();
 });
+
+window.addEventListener('quik-theme', () => paint());
 
 init().catch(e => toast(ru(e)));
