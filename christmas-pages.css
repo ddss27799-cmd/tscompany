@@ -89,3 +89,10 @@
 .inv-send{margin-top:8px}
 .sd-dlg{background:var(--card);color:var(--tx);border-radius:24px;padding:22px;max-width:340px;width:100%;box-shadow:var(--shadow)}
 .sd-dlg input{width:100%;box-sizing:border-box}
+
+/* ---- таблица разрешений (экран Создателя) ---- */
+.ptab{border-collapse:collapse;width:100%;font-size:13px;min-width:620px}
+.ptab th,.ptab td{padding:7px 6px;border-bottom:1px solid var(--bd);text-align:center;color:var(--tx)}
+.ptab th:first-child,.ptab td:first-child{text-align:left;white-space:nowrap}
+.ptab th{color:var(--mut);font-weight:700}
+.ptab input[type=checkbox]{width:18px;height:18px;accent-color:#1fa15a;cursor:pointer}

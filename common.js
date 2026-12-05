@@ -20,10 +20,10 @@ const avEl=(p,cls='')=>{
  return`<div class="av ${cls}" style="${grad(p.username||p.display_name||'x')};overflow:hidden">${inner}</div>`;
 };
 const nameOf=p=>p?(p.display_name||p.username):'';
-const roleB=p=>!p?'':p.role==='main_owner'?'<span class="rb" title="Главный Овнер">💎</span>':p.role==='owner'?'<span class="rb" title="Владелец">👑</span>':p.role==='admin'?'<span class="rb" title="Администратор">🛡️</span>':p.role==='moderator'?'<span class="rb" title="Модератор">🎧</span>':'';
-const RN={user:'пользователь',moderator:'модератор',admin:'администратор',owner:'владелец',main_owner:'Главный Овнер'};
+const roleB=p=>!p?'':p.role==='creator'?'<span class="rb" title="Создатель">🌟</span>':p.role==='main_owner'?'<span class="rb" title="Главный Овнер">💎</span>':p.role==='owner'?'<span class="rb" title="Владелец">👑</span>':p.role==='admin'?'<span class="rb" title="Администратор">🛡️</span>':p.role==='moderator'?'<span class="rb" title="Модератор">🎧</span>':'';
+const RN={user:'пользователь',moderator:'модератор',admin:'администратор',owner:'владелец',main_owner:'Главный Овнер',creator:'Создатель'};
 /* Владелец Quik или Главный Овнер: все права владельца */
-const isTopRole=r=>r==='owner'||r==='main_owner';
+const isTopRole=r=>r==='owner'||r==='main_owner'||r==='creator';
 const MARK=id=>`<svg viewBox="0 0 120 120"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f7bff"/><stop offset="1" stop-color="#ff5fa2"/></linearGradient></defs><rect width="120" height="120" rx="34" fill="url(#${id})"/><path transform="translate(18.55 90.60) scale(0.10337 -0.10337)" d="M562 -120 472 1Q432 -7 394 -7Q295 -7 212.5 39.0Q130 85 81.5 167.5Q33 250 33 353Q33 456 81.5 538.0Q130 620 212.5 666.0Q295 712 394 712Q493 712 575.5 666.0Q658 620 705.5 538.0Q753 456 753 353Q753 263 716.5 188.5Q680 114 615 65L769 -120ZM394 149Q478 149 528.5 205.0Q579 261 579 353Q579 446 528.5 501.5Q478 557 394 557Q309 557 258.5 502.0Q208 447 208 353Q208 260 258.5 204.5Q309 149 394 149Z" fill="#fff"/></svg>`;
 const val=async p=>{const{data,error}=await p;if(error)throw error;return data};
 function ru(e){const m=String(e?.message||e||'');
@@ -62,6 +62,7 @@ const QAPPS = {
   calendar:{ name: 'Новогодний календарь', d: 'Адвент и задания',   c: ['#e0313b', '#1fa15a'], href: 'calendar.html',   g: '<rect x="4" y="8" width="16" height="12" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M4 12h16M12 8v12" stroke="#fff" stroke-width="2"/><path d="M12 8c-2-3-6-3-6-1s4 1 6 1zm0 0c2-3 6-3 6-1s-4-1-6-1z" fill="none" stroke="#fff" stroke-width="2"/>' },
   games:   { name: 'Игры', d: 'Динозаврик и Новогодняя', c: ['#2fbf71', '#e0313b'], href: 'games.html', g: '<rect x="3" y="8" width="18" height="10" rx="5" fill="none" stroke="#fff" stroke-width="2"/><path d="M8 13h4M10 11v4" stroke="#fff" stroke-width="2"/><circle cx="16" cy="12" r="1" fill="#fff"/><circle cx="18" cy="14" r="1" fill="#fff"/>' },
   inventory:{ name: 'Инвентарь', d: 'Подарки и NFT', c: ['#c9a227', '#ffc83d'], href: 'inventory.html', g: '<rect x="5" y="8" width="14" height="12" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M9 8V6a3 3 0 016 0v2" fill="none" stroke="#fff" stroke-width="2"/>' },
+  creator: { name: 'Создатель', d: 'Роли, разрешения и NFT', c: ['#f5b82e', '#ffe08a'], href: 'creator.html', g: '<path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.4l6-.8z" fill="#fff"/>' },
   panel:   { name: 'Панель',           d: 'Администрация Quik',        c: ['#f5b82e', '#ffe08a'], href: 'owner.html',       g: '<path d="M4 17L3 8l5 4 4-6 4 6 5-4-1 9H4z" fill="#fff"/>' },
 };
 /* Иконка приложения: цветной квадрат со своим символом */

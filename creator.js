@@ -1,0 +1,188 @@
+/* Экран Создателя: роли, разрешения всех ролей, назначение ролей, NFT, роллы и лидерборд.
+   Доступ проверяется на сервере: каждая функция сама решает, можно ли действие. */
+const PERMS = [
+  ['panel', 'Панель'],
+  ['users.ban', 'Баны'],
+  ['users.roles', 'Роли людей'],
+  ['gifts.send', 'Подарки'],
+  ['nft.manage', 'NFT'],
+  ['leaderboard.manage', 'Лидерборд'],
+  ['rolls.grant', 'Роллы'],
+  ['theme.set', 'Тема'],
+];
+const CR = { data: null, busy: false };
+
+async function load() {
+  CR.data = await val(sb.rpc('creator_overview'));
+  paint();
+}
+
+function allowed(role, perm) {
+  return CR.data.matrix.some(m => m.role === role && m.perm === perm && m.allowed);
+}
+
+function rolesTable() {
+  const head = PERMS.map(([, t]) => `<th>${esc(t)}</th>`).join('');
+  const rows = CR.data.roles.map(r => {
+    const cells = PERMS.map(([k]) => `<td><input type="checkbox" data-a="perm" data-role="${esc(r.key)}" data-perm="${k}" ${allowed(r.key, k) ? 'checked' : ''}></td>`).join('');
+    const del = r.builtin ? '' : ` <button class="sm-g" data-a="delrole" data-key="${esc(r.key)}" style="color:#ff6b8a">🗑</button>`;
+    return `<tr><td>${esc(r.emoji)} ${esc(r.title)} <small>${esc(r.key)}</small>${del}</td>${cells}</tr>`;
+  }).join('');
+  return `<div style="overflow-x:auto"><table class="ptab"><thead><tr><th>Роль</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="hint" style="text-align:left">Создатель имеет все разрешения всегда и в таблице не меняется.</p>`;
+}
+
+function roleFormHTML() {
+  return `<div class="adm-row" style="gap:8px;flex-wrap:wrap">
+    <input id="rk" class="field-i" placeholder="ключ (латиница)" maxlength="20" style="margin:0;width:150px">
+    <input id="rt" class="field-i" placeholder="Название" maxlength="40" style="margin:0;flex:1;min-width:140px">
+    <input id="re" class="field-i" placeholder="Значок" maxlength="8" value="🏷️" style="margin:0;width:90px">
+    <input id="rc" class="field-i" type="color" value="#8f7bff" style="margin:0;width:60px;padding:4px">
+    <button class="sm-b" data-a="mkrole">Создать роль</button></div>`;
+}
+
+function assignHTML() {
+  const custom = CR.data.roles.filter(r => !r.builtin);
+  const opts = custom.map(r => `<option value="${esc(r.key)}">${esc(r.emoji)} ${esc(r.title)}</option>`).join('');
+  const list = (CR.data.assignments || []).map(a => `<div class="log">@${esc(a.username)} · ${esc(a.role)}</div>`).join('');
+  return `${custom.length ? `<div class="adm-row" style="gap:8px;flex-wrap:wrap">
+    <input id="au" class="field-i" placeholder="Логин" style="margin:0;flex:1;min-width:150px">
+    <select id="ar" class="field-i" style="margin:0;width:auto">${opts}</select>
+    <button class="sm-b" data-a="assign" data-on="1">Выдать</button>
+    <button class="sm-g" data-a="assign" data-on="0">Забрать</button></div>` : '<div class="hint">Сначала создайте свою роль.</div>'}
+    <div style="margin-top:8px">${list || ''}</div>`;
+}
+
+function nftFormHTML() {
+  return `<div class="adm-row" style="gap:8px;flex-wrap:wrap">
+    <input id="nk" class="field-i" placeholder="ключ" maxlength="30" style="margin:0;width:130px">
+    <input id="nt" class="field-i" placeholder="Название NFT" maxlength="60" style="margin:0;flex:1;min-width:150px">
+    <input id="nc" class="field-i" type="number" min="0" max="100" step="0.01" value="1" placeholder="Шанс %" style="margin:0;width:110px">
+    <input id="nm" class="field-i" type="number" min="1" placeholder="Тираж (пусто = без лимита)" style="margin:0;width:200px">
+    <button class="sm-b" data-a="mknft">Создать NFT</button></div>
+    <p class="hint" style="text-align:left;padding:6px 0 0">Картинку новому NFT пока нужно добавить в код (NFT_IMG в common.js). Без неё показывается значок 💎.</p>`;
+}
+
+function rollsFormHTML() {
+  return `<div class="adm-row" style="gap:8px;flex-wrap:wrap">
+    <input id="ru" class="field-i" placeholder="Логин" style="margin:0;flex:1;min-width:150px">
+    <input id="rn" class="field-i" type="number" min="1" max="500" value="5" style="margin:0;width:110px">
+    <button class="sm-b" data-a="rolls">Выдать роллы</button></div>
+    <p class="hint" style="text-align:left;padding:6px 0 0">Роллы — это распаковки в Новогодней игре сверх дневного лимита.</p>`;
+}
+
+function boardFormHTML() {
+  return `<div class="adm-row" style="gap:8px;flex-wrap:wrap">
+    <label class="hint" style="margin:0">Часть 2 с <input id="sp2" class="field-i" type="date" style="margin:0;width:auto"></label>
+    <label class="hint" style="margin:0">Заморозка <input id="sfr" class="field-i" type="date" style="margin:0;width:auto"></label>
+    <button class="sm-b" data-a="saveschedule">Сохранить даты</button></div>
+    <div style="margin-top:10px"><button class="sm-g" data-a="resetlb" style="color:#ff6b8a">Обнулить лидерборд</button></div>`;
+}
+
+function paint() {
+  const sec = (t, body) => `<div class="sec" style="padding-left:0">${t}</div><div class="ev">${body}</div>`;
+  $('#app').innerHTML = `<div class="page-wrap">
+    <header class="topbar">
+      <a class="ib" href="index.html" title="В чаты">‹</a>
+      <div class="brand">${qBrand('creator')}Создатель</div>
+      <div class="sp"></div><span class="sub">🌟 Создатель</span>
+    </header>
+    <div class="page">
+      ${sec('Роли и разрешения', rolesTable())}
+      ${sec('Новая роль', roleFormHTML())}
+      ${sec('Назначить свою роль', assignHTML())}
+      ${sec('Создать NFT', nftFormHTML())}
+      ${sec('Роллы', rollsFormHTML())}
+      ${sec('Лидерборд новогодней игры', boardFormHTML())}
+    </div></div>`;
+  setDefaultDates();
+}
+
+function setDefaultDates() {
+  const p2 = $('#sp2'), fr = $('#sfr');
+  if (p2 && !p2.value) p2.value = '2026-12-12';
+  if (fr && !fr.value) fr.value = '2026-12-19';
+}
+
+async function run(fn, okMsg) {
+  if (CR.busy) return;
+  CR.busy = true;
+  try {
+    await fn();
+    if (okMsg) toast(okMsg);
+    await load();
+  } catch (err) {
+    toast(ru(err));
+  } finally {
+    CR.busy = false;
+  }
+}
+
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.a !== 'perm') return;
+  run(() => val(sb.rpc('creator_set_role_perm', { p_role: el.dataset.role, p_perm: el.dataset.perm, p_allowed: el.checked })), 'Разрешение сохранено');
+});
+
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-a]');
+  if (!el || el.dataset.a === 'perm') return;
+  const a = el.dataset.a;
+
+  if (a === 'mkrole') {
+    const key = ($('#rk').value || '').trim().toLowerCase();
+    const title = ($('#rt').value || '').trim();
+    if (!key || !title) return toast('Укажите ключ и название');
+    return run(() => val(sb.rpc('creator_create_role', { p_key: key, p_title: title, p_emoji: $('#re').value, p_color: $('#rc').value })), 'Роль создана');
+  }
+  if (a === 'delrole') {
+    if (!confirm('Удалить роль? У всех, кто её имел, она пропадёт.')) return;
+    return run(() => val(sb.rpc('creator_delete_role', { p_key: el.dataset.key })), 'Роль удалена');
+  }
+  if (a === 'assign') {
+    const u = ($('#au').value || '').trim().replace(/^@/, '');
+    if (!u) return toast('Укажите логин');
+    const on = el.dataset.on === '1';
+    return run(() => val(sb.rpc('creator_assign_role', { p_username: u, p_role: $('#ar').value, p_on: on })), on ? 'Роль выдана' : 'Роль забрана');
+  }
+  if (a === 'mknft') {
+    const key = ($('#nk').value || '').trim().toLowerCase();
+    const title = ($('#nt').value || '').trim();
+    const chance = parseFloat(String($('#nc').value).replace(',', '.')) / 100;
+    const maxRaw = ($('#nm').value || '').trim();
+    if (!key || !title) return toast('Укажите ключ и название');
+    return run(() => val(sb.rpc('create_nft_item', { p_key: key, p_title: title, p_chance: chance, p_max: maxRaw ? parseInt(maxRaw, 10) : null })), 'NFT создан');
+  }
+  if (a === 'rolls') {
+    const u = ($('#ru').value || '').trim().replace(/^@/, '');
+    const n = parseInt($('#rn').value, 10);
+    if (!u) return toast('Укажите логин');
+    if (!(n >= 1 && n <= 500)) return toast('Роллов от 1 до 500');
+    return run(() => val(sb.rpc('grant_rolls', { p_username: u, p_count: n })), `Роллы выданы: ${n}`);
+  }
+  if (a === 'saveschedule') {
+    const p2 = $('#sp2').value, fr = $('#sfr').value;
+    if (!p2 || !fr) return toast('Укажите обе даты');
+    return run(() => val(sb.rpc('set_ny_schedule', { p_part2: p2, p_freeze: fr })), 'Даты сохранены');
+  }
+  if (a === 'resetlb') {
+    if (!confirm('Обнулить лидерборд новогодней игры? Это нельзя отменить.')) return;
+    return run(() => val(sb.rpc('reset_ny_leaderboard')), 'Лидерборд обнулён');
+  }
+});
+
+async function init() {
+  applyTheme();
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) {
+    $('#app').innerHTML = loginGateHTML('creator', 'Создатель', 'Войдите в аккаунт Quik, чтобы открыть этот экран.');
+    return;
+  }
+  const me = await val(sb.rpc('my_perms'));
+  if (me.role !== 'creator') {
+    $('#app').innerHTML = `<div class="page-wrap"><div class="page"><h2>Нет доступа</h2><p class="hint">Этот экран только для Создателя.</p><a class="btn" href="index.html">В чаты</a></div></div>`;
+    return;
+  }
+  await load();
+}
+init().catch(e => toast(ru(e)));

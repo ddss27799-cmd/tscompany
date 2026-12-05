@@ -46,8 +46,8 @@ function usersHTML(){
   const isOwner=isTopRole(O.me.role);
   return O.users.map(p=>{
     const isMe=p.id===O.me.id;
-    const canBan=!isMe&&(isOwner||!['owner','main_owner','admin'].includes(p.role));
-    const roleCtl=isOwner&&!isMe&&p.role!=='main_owner'
+    const canBan=!isMe&&(isOwner||!['owner','main_owner','creator','admin'].includes(p.role));
+    const roleCtl=isOwner&&!isMe&&!['main_owner','creator'].includes(p.role)
       ?`<select class="field-i" data-a="role" data-id="${p.id}" style="width:auto;margin:0;padding:8px 10px">${ROLES.map(r=>`<option value="${r}" ${p.role===r?'selected':''}>${RN[r]}</option>`).join('')}</select>`
       :`<span class="sub">${RN[p.role]||p.role}</span>`;
     const ban=canBan?(p.banned
@@ -190,7 +190,7 @@ async function init(){
   const{data:{session}}=await sb.auth.getSession();
   if(!session){$('#app').innerHTML=loginGateHTML('panel','Панель Quik','Панель доступна владельцу и администрации. Войдите, чтобы продолжить.');return}
   const{data}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
-  if(!data||!['owner','main_owner','admin'].includes(data.role)){
+  if(!data||!['owner','main_owner','creator','admin'].includes(data.role)){
     $('#app').innerHTML=`<div class="page-wrap"><div class="page"><h2>Нет доступа</h2><p class="hint">Панель доступна владельцу и администрации.</p><a class="btn" href="index.html">В чаты</a></div></div>`;
     return;
   }

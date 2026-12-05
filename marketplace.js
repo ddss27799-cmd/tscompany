@@ -116,7 +116,7 @@ async function handleQR(tok){
   try{
     const{data:{session}}=await sb.auth.getSession();
     const prof=session?(await val(sb.from('profiles').select('role').eq('id',session.user.id).maybeSingle())):null;
-    if(prof&&['owner','main_owner','admin'].includes(prof.role)){
+    if(prof&&['owner','main_owner','creator','admin'].includes(prof.role)){
       await val(sb.rpc('mark_arrived',{p_token:tok}));
       msg='Заказ отмечен как приехавший. Продавец и покупатель уведомлены.';
     }

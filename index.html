@@ -249,7 +249,7 @@ async function paintFound(){
   const i=S.incoming.find(f=>f.p.id===p.id);if(i)return`<button class="sm-b" data-a="accept" data-id="${i.fid}">Принять</button>`;
   return`<button class="sm-b" data-a="addf" data-id="${p.id}">＋ Добавить</button>`;
  };
- const ban=p=>!['owner','main_owner','admin'].includes(me.role)||(me.role==='admin'&&['owner','main_owner','admin'].includes(p.role))?'':(p.banned?`<button class="sm-g" data-a="unban" data-id="${p.id}">Разбан</button>`:`<button class="sm-g" data-a="ban" data-id="${p.id}" style="color:#ff6b8a">🚫 Бан</button>`);
+ const ban=p=>!['owner','main_owner','creator','admin'].includes(me.role)||(me.role==='admin'&&['owner','main_owner','creator','admin'].includes(p.role))?'':(p.banned?`<button class="sm-g" data-a="unban" data-id="${p.id}">Разбан</button>`:`<button class="sm-g" data-a="ban" data-id="${p.id}" style="color:#ff6b8a">🚫 Бан</button>`);
  el.innerHTML=(data.length?'':'<div class="hint">Никого не нашли</div>')+data.map(p=>urow(p,st(p)+ban(p))).join('');
 }
 function qTiles(me){
@@ -257,6 +257,7 @@ function qTiles(me){
  if(QuikBeta.isOn('builder'))keys.push('builder');
  if(QuikBeta.isOn('store'))keys.push('store');
  if(document.documentElement.dataset.xmas==='1')keys.push('calendar');
+ if(me.role==='creator')keys.push('creator');
  if(isTopRole(me.role)||me.role==='admin')keys.push('panel');
  return keys.map(k=>{const a=QAPPS[k];return`<a class="qa-tile" href="${a.href}">${qIcon(k,38)}<span><b>${a.name}</b><small>${a.d}</small></span></a>`}).join('');
 }
@@ -382,7 +383,7 @@ async function act(a,el,id,v){
   }
   case 'ban':
   case 'unban':{
-   if(!['owner','main_owner','admin'].includes(me.role))return;
+   if(!['owner','main_owner','creator','admin'].includes(me.role))return;
    const{error}=await sb.from('profiles').update({banned:a==='ban'}).eq('id',id);
    if(error)throw error;
    toast(a==='ban'?'Пользователь заблокирован':'Пользователь разблокирован');
