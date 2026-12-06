@@ -1,5 +1,5 @@
 /* NFT и рынок: мои NFT (надеть, продать), рынок (купить), обмен монет на кристаллы.
-   Все проверки, комиссия и переводы — в функциях базы (supabase_update_v22.sql). */
+   Все проверки, комиссия и переводы — в функциях базы Supabase. */
 const NM = { tab: 'mine', me: null, nfts: [], market: [], busy: false };
 const KIND_NAME = { collectible: 'Коллекционный', frame: 'Рамка', banner: 'Баннер', creator: 'CreatorNFT' };
 

@@ -59,7 +59,7 @@ function playHTML(s) {
     note += '<p class="ny-note">Новый стикер в индексе! Награда за него — подарок.</p>';
   }
   const noLeft = s.unwraps_left <= 0;
-  return `<div class="ny-hero">
+  return `${factHTML()}<div class="ny-hero">
       <p class="hint" style="text-align:left">Часть ${s.part} · распаковок сегодня: осталось ${s.unwraps_left}${s.bonus ? ` (из них роллов: ${s.bonus})` : ''}</p>
       ${last}
       <button class="ny-gift" data-a="unwrap" ${noLeft ? 'disabled' : ''}><img src="christmas-gift.png" alt="Подарок"></button>
@@ -136,6 +136,22 @@ function boardHTML() {
   return note + (rows || '<div class="hint">Пока никто не открыл подарок. Станьте первым!</div>');
 }
 
+/* Баннер: зимняя улица, отсчёт до Нового года */
+function sceneHTML() {
+  return `<section class="ny-scene">
+    <div class="ny-scene-in">
+      <span class="kick">Новогодняя игра</span>
+      <h1>Зимняя ночь</h1>
+      <p class="cal-count">До Нового года: <b>${xmasCountdown()}</b></p>
+    </div>
+  </section>`;
+}
+
+function factHTML() {
+  const f = xmasFactToday();
+  return `<div class="fact-strip"><span class="kick">Факт дня · ${esc(f.title)}</span><p>${esc(f.text)}</p></div>`;
+}
+
 function bodyFor(key) {
   const s = NY.s;
   if (key === 'board') return boardHTML();
@@ -156,7 +172,7 @@ function paint() {
       <div class="sp"></div>
       <span class="sub">${COIN_IMG} ${s.coins} · ${CRYS_IMG} ${s.crystals ?? 0} · 🎁 ${NY.boxes.length}</span>
     </header>
-    <div class="page"><div class="tabs">${tabs}</div>${bodyFor(NY.tab)}</div>
+    <div class="page">${sceneHTML()}<div class="tabs">${tabs}</div>${bodyFor(NY.tab)}</div>
   </div>`;
 }
 
@@ -248,5 +264,7 @@ async function init() {
   }
   await load();
   paint();
+  xmasSnow();
+  setInterval(paint, 60000);
 }
 init().catch(e => toast(ru(e)));

@@ -33,30 +33,42 @@ function untilNextText() {
 }
 
 function offHTML() {
-  return `<div class="ev"><h3>Календарь ещё не открыт</h3>
+  return `<div class="ev cal-off"><img class="cal-off-gift" src="gift-2d.png" alt="">
+    <h3>Календарь ещё не открыт</h3>
     <p class="txt">Сейчас включена классическая тема. Календарь появится, когда Главный Овнер включит новогоднюю тему. У всех она включится сразу.</p></div>`;
 }
 
+/* Плитка-окошко: подарок 2D закрыт, при открытии становится серым */
 function adventTile(a) {
   let cls = 'adv', mark = '', note = '', clickable = false;
   if (a.claimed) { cls += ' done'; mark = `+${a.reward}`; note = 'получено'; }
-  else if (a.open_today) { cls += ' today'; mark = '🎁'; note = 'открыть'; clickable = true; }
+  else if (a.open_today) { cls += ' today'; mark = '✨'; note = 'открыть'; clickable = true; }
   else if (a.unlocked) { cls += ' missed'; mark = '—'; note = 'пропущено'; }
   else { cls += ' lock'; mark = '🔒'; note = dateOf(a.day); }
-  return `<button class="${cls}" ${clickable ? `data-a="advent" data-d="${a.day}"` : 'disabled'}>
-    <b>${a.day}</b><span>${mark}</span><small>${note}</small></button>`;
+  return `<button class="${cls}" ${clickable ? `data-a="advent" data-d="${a.day}"` : 'disabled'} aria-label="Окошко ${a.day}">
+    <b class="adv-n">${a.day}</b>
+    <img class="adv-gift" src="gift-2d.png" alt="">
+    <span class="adv-mark">${mark}</span>
+    <small>${note}</small>
+  </button>`;
 }
 
 function adventHTML() {
-  if (CAL.theme !== 'christmas') return offHTML();
   const done = CAL.advent.filter(a => a.claimed).length;
   const todayOpen = CAL.advent.some(a => a.open_today && !a.claimed);
   const hint = todayOpen
-    ? 'Сегодняшнее окошко ждёт. Нажмите на него.'
+    ? 'Сегодняшнее окошко ждёт. Нажмите на подарок.'
     : `Следующее окошко откроется через ${untilNextText()}.`;
-  return `<div class="xp-bar"><i style="width:${(done / 30) * 100}%"></i></div>
-    <p class="xp-note">Открыто ${done} из 30 · ${hint}</p>
-    <div class="adv-grid">${CAL.advent.map(adventTile).join('')}</div>`;
+  const hero = `<section class="cal-hero">
+    <div class="cal-hero-in">
+      <span class="kick">Декабрь · до Нового года</span>
+      <h1>Новогодний календарь</h1>
+      <p class="cal-count">До Нового года: <b>${xmasCountdown()}</b></p>
+      <div class="xp-bar cal-bar"><i style="width:${(done / 30) * 100}%"></i></div>
+      <p class="xp-note cal-note">Открыто ${done} из 30 · ${hint}</p>
+    </div>
+  </section>`;
+  return `${hero}<div class="adv-grid">${CAL.advent.map(adventTile).join('')}</div>`;
 }
 
 function taskCard(t) {
@@ -75,10 +87,12 @@ function taskCard(t) {
 }
 
 function tasksHTML() {
-  if (CAL.theme !== 'christmas') return offHTML();
   const done = CAL.tasks.filter(t => t.claimed).length;
-  return `<div class="xp-bar"><i style="width:${(done / 30) * 100}%"></i></div>
-    <p class="xp-note">Выполнено ${done} из 30</p>` + (CAL.tasks.map(taskCard).join('') || '<div class="hint">Заданий пока нет</div>');
+  return `<div class="board">
+    <div class="board-head"><b>Доска заданий</b><span>Выполнено ${done} из 30</span></div>
+    <div class="xp-bar"><i style="width:${(done / 30) * 100}%"></i></div>
+    ${CAL.tasks.map(taskCard).join('') || '<div class="hint">Заданий пока нет</div>'}
+  </div>`;
 }
 
 function giftsHTML() {
@@ -98,11 +112,30 @@ function nftHTML() {
   }).join('')}</div>`;
 }
 
+/* Окошко после открытия: подарок, награда и факт дня */
+function factReveal(day, reward) {
+  const f = xmasFactForDay(day);
+  const d = document.createElement('div');
+  d.className = 'rv fact-rv';
+  d.innerHTML = `<div class="rv-card fact-card">
+      <img class="fact-gift" src="gift-2d.png" alt="">
+      <div class="kick">Окошко ${day} · +${reward} монет</div>
+      <h2>${esc(f.title)}</h2>
+      <p>${esc(f.text)}</p>
+      <button class="btn" data-close="1">Супер</button>
+    </div>`;
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.remove(); });
+  document.body.appendChild(d);
+}
+
 function paint() {
-  const tabs = [['advent', '🎁 Адвент'], ['tasks', '📜 Задания']]
+  const xmas = CAL.theme === 'christmas';
+  const tabs = [['advent', '🎁 Адвент'], ['tasks', '📜 Задания'], ['gifts', '🎲 Подарки'], ['nft', '🖼 NFT']]
     .map(([k, t]) => `<button class="tab-b ${CAL.tab === k ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('');
-  const body = (CAL.tab === 'tasks' ? tasksHTML : adventHTML)();
-  $('#app').innerHTML = `<div class="page-wrap">
+  let body;
+  if (!xmas) body = offHTML();
+  else body = { advent: adventHTML, tasks: tasksHTML, gifts: giftsHTML, nft: nftHTML }[CAL.tab]();
+  $('#app').innerHTML = `<div class="page-wrap cal-page">
     <header class="topbar">
       <a class="ib" href="index.html" title="В чаты">‹</a>
       <div class="brand">${qBrand('calendar')}Календарь</div>
@@ -111,7 +144,7 @@ function paint() {
       <a class="sm-g" href="games.html" style="text-decoration:none">🎮 Игры</a>
       <span class="sub">${COIN_IMG} ${CAL.coins}</span>
     </header>
-    <div class="page"><div class="tabs">${tabs}</div>${body}</div>
+    <div class="page"><div class="tabs">${xmas ? tabs : ''}</div>${body}</div>
   </div>`;
 }
 
@@ -124,8 +157,9 @@ document.addEventListener('click', async e => {
   el.disabled = true;
   try {
     if (el.dataset.a === 'advent') {
-      const r = await val(sb.rpc('advent_claim', { p_day: +el.dataset.d }));
-      toast(`🎁 +${r.reward} монет`);
+      const day = +el.dataset.d;
+      const r = await val(sb.rpc('advent_claim', { p_day: day }));
+      factReveal(day, r.reward);
     } else if (el.dataset.a === 'task') {
       const r = await val(sb.rpc('task_claim', { p_day: +el.dataset.d }));
       toast(`+${r.coins} монет`);
@@ -157,8 +191,9 @@ async function init() {
   }
   CAL.loaded = true;
   await load();
-  /* Обновлять счётчик «через N ч» раз в минуту, без потери вкладки */
-  setInterval(() => { if (CAL.tab === 'advent' && CAL.theme === 'christmas') paint(); }, 60000);
+  xmasSnow();
+  /* Обновлять счётчики раз в минуту, без потери вкладки */
+  setInterval(() => { if (CAL.theme === 'christmas') paint(); }, 60000);
 }
 
 init().catch(e => toast(ru(e)));

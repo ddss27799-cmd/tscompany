@@ -104,3 +104,99 @@
 .gcard-img{width:64px;height:64px;object-fit:contain;flex:none}
 .ny-tree{font-size:110px;line-height:1;margin-top:4px}
 .ny-orn{font-size:22px;min-height:30px;letter-spacing:4px}
+
+/* ==========================================================
+   v27: календарь (баннер, подарки 2D), доска заданий,
+   новогодняя игра (зимняя улица), факты, снег
+   ========================================================== */
+
+/* Снег поверх страницы, без перехвата нажатий */
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-30px;color:#fff;text-shadow:0 0 6px rgba(255,255,255,.7);animation:snow-fall linear infinite;will-change:transform}
+@keyframes snow-fall{from{transform:translate3d(0,0,0)}to{transform:translate3d(24px,115vh,0)}}
+
+.kick{display:inline-block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc2,#1fa15a);font-weight:800}
+
+/* Баннер календаря: гостиная с камином */
+.cal-hero{position:relative;border-radius:28px;overflow:hidden;margin:4px 0 22px;min-height:250px;display:flex;align-items:flex-end;background:linear-gradient(to top,rgba(6,22,13,.95) 10%,rgba(6,22,13,.3) 72%),url(advent-room.jpg) center/cover no-repeat;border:1px solid rgba(255,200,61,.4);box-shadow:var(--shadow)}
+.cal-hero-in{padding:22px 22px 20px;color:#fff;width:100%}
+.cal-hero .kick{color:var(--gold,#ffc83d)}
+.cal-hero h1{margin:6px 0 6px;font-size:clamp(26px,5vw,38px);line-height:1.1;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.cal-count{margin:0 0 12px;color:#e9fff0;font-size:15px}
+.cal-count b{color:var(--gold,#ffc83d)}
+.cal-bar{background:rgba(255,255,255,.18)}
+.cal-note{color:#dff5e6;margin:0}
+
+/* Окошки: закрытый 2D-подарок, открытый — серый */
+.adv-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px}
+.adv{position:relative;background:rgba(10,34,21,.84);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:10px 6px 12px;min-height:146px;gap:2px;box-shadow:0 8px 20px -12px rgba(0,0,0,.6);transition:transform .2s,box-shadow .2s,opacity .3s}
+.adv:not(:disabled):hover{transform:translateY(-3px)}
+.adv-n{position:absolute;top:7px;left:10px;font-size:14px;color:var(--gold,#ffc83d);font-weight:900}
+.adv-gift{width:66px;height:66px;object-fit:contain;margin-top:12px;transition:filter .5s,opacity .5s}
+.adv-mark{font-size:16px;font-weight:800;min-height:20px;color:var(--tx)}
+.adv small{font-size:11px;color:var(--mut);text-align:center}
+
+/* Открыт: подарок серый, награда зелёная */
+.adv.done{border-color:rgba(127,227,166,.45)}
+.adv.done .adv-gift{filter:grayscale(1) brightness(.7) contrast(.9);opacity:.5}
+.adv.done .adv-mark{color:#7fe3a6}
+.adv.done small{color:#7fe3a6}
+
+/* Пропущен: тоже серый, без награды */
+.adv.missed{opacity:.9}
+.adv.missed .adv-gift{filter:grayscale(1) brightness(.6);opacity:.4}
+.adv.missed .adv-mark,.adv.missed small{color:var(--mut)}
+
+/* Закрыт (ещё не день): подарок в цвете, чуть приглушён */
+.adv.lock{opacity:.92}
+.adv.lock .adv-gift{filter:saturate(.75) brightness(.8);opacity:.7}
+.adv.lock .adv-mark{font-size:14px}
+
+/* Сегодня: подсвечен и покачивается */
+.adv.today{background:var(--grad);border-color:rgba(255,200,61,.85);cursor:pointer;box-shadow:0 0 0 3px rgba(255,200,61,.3),0 14px 30px -10px rgba(0,0,0,.6);animation:adv-pulse 1.8s ease-in-out infinite,adv-fade .35s ease both}
+.adv.today .adv-gift{animation:gift-bob 1.6s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.adv.today .adv-n,.adv.today .adv-mark,.adv.today small{color:#fff;font-weight:800}
+.adv.today small{font-weight:700}
+@keyframes gift-bob{50%{transform:translateY(-5px) rotate(-3deg)}}
+
+/* Доска заданий на деревянной стене */
+.board{position:relative;border-radius:26px;padding:18px 16px 20px;margin-top:4px;background:linear-gradient(rgba(12,8,4,.38),rgba(12,8,4,.66)),url(wood-board.jpg) center top/cover no-repeat;border:6px solid #6b4422;box-shadow:inset 0 0 0 2px rgba(255,200,61,.25),var(--shadow)}
+.board-head{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff;margin-bottom:10px;text-shadow:0 1px 6px rgba(0,0,0,.6);flex-wrap:wrap}
+.board-head b{font-size:20px}
+.board-head span{font-size:14px;color:#ffe9a8}
+.board .xp-bar{background:rgba(0,0,0,.35)}
+.board .ev{box-shadow:0 10px 20px -12px rgba(0,0,0,.7)}
+
+/* Пустой календарь (классическая тема) */
+.cal-off{text-align:center}
+.cal-off-gift{display:block;width:120px;height:120px;object-fit:contain;margin:4px auto 10px}
+
+/* Окошко с фактом после открытия */
+.fact-rv{background:rgba(4,12,8,.72)}
+.fact-card{max-width:340px;border:1px solid rgba(255,200,61,.55);position:relative;animation:fact-in .5s cubic-bezier(.2,.9,.3,1.1) both}
+.fact-card .fact-gift{width:120px;height:120px;object-fit:contain;display:block;margin:0 auto 6px;filter:drop-shadow(0 0 16px rgba(255,200,61,.55))}
+.fact-card h2{margin:4px 0 8px;font-size:22px}
+.fact-card p{color:var(--tx);margin:0 0 16px;font-size:15px;line-height:1.5}
+@keyframes fact-in{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+
+/* Факт дня в новогодней игре */
+.fact-strip{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--gold,#ffc83d);border-radius:16px;padding:12px 14px;margin:6px 0 14px;color:var(--tx);text-align:left}
+.fact-strip .kick{display:block;margin-bottom:4px}
+.fact-strip p{margin:0;font-size:14px;line-height:1.5;color:var(--tx)}
+
+/* Баннер новогодней игры: зимняя улица */
+.ny-scene{position:relative;border-radius:28px;overflow:hidden;margin:4px 0 16px;min-height:200px;display:flex;align-items:flex-end;background:linear-gradient(to top,rgba(4,16,40,.92) 8%,rgba(4,16,40,.15) 80%),url(winter-street.jpg) center/cover no-repeat;border:1px solid rgba(255,200,61,.35);box-shadow:var(--shadow)}
+.ny-scene-in{padding:20px;color:#fff;width:100%}
+.ny-scene .kick{color:var(--gold,#ffc83d)}
+.ny-scene h1{margin:6px 0 6px;font-size:clamp(24px,4.5vw,34px);text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.ny-scene .cal-count{color:#eaf6ff}
+
+@media (max-width:520px){
+  .adv-grid{grid-template-columns:repeat(3,1fr);gap:10px}
+  .adv{min-height:128px;border-radius:16px}
+  .adv-gift{width:56px;height:56px}
+  .cal-hero{min-height:230px}
+}
+@media (prefers-reduced-motion: reduce){
+  .adv.today,.adv.today .adv-gift,.fact-card,.snow i{animation:none}
+}
