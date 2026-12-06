@@ -308,3 +308,101 @@ a { color: inherit; }
 
 /* Кнопка «назад» в шапке — это ссылка: без подчёркивания, крупнее */
 a.ib { text-decoration: none; font-size: 22px; line-height: 1; display: inline-grid; place-items: center; }
+
+/* ==========================================================
+   v28 · Переработка интерфейса (умеренная)
+   Цель: удобнее и спокойнее. Единый ритм отступов, понятные
+   состояния, мягкое появление без лишних эффектов.
+   ========================================================== */
+
+/* ---------- Ритм и токены ---------- */
+:root {
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 28px;
+  --t-fast: .15s;
+  --t: .22s;
+  --focus: 0 0 0 3px var(--ring);
+}
+
+/* ---------- Прокрутка: тонкая и ненавязчивая ---------- */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--mut) 35%, transparent) transparent; }
+
+/* ---------- Появление: короткое и мягкое ---------- */
+@keyframes v28-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.page > *, .ev, .post, .item, .urow-w { animation: v28-in .26s var(--ease) backwards; }
+.page > *:nth-child(2) { animation-delay: .03s; }
+.page > *:nth-child(3) { animation-delay: .06s; }
+
+/* ---------- Списки: читаемые строки и липкие заголовки ---------- */
+.sec {
+  position: sticky; top: 0; z-index: 2;
+  background: color-mix(in srgb, var(--side) 92%, transparent);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  padding: var(--s4) var(--s4) var(--s2);
+  font-size: 12px; font-weight: 700; color: var(--mut);
+}
+.item {
+  border-radius: var(--r-md);
+  padding: var(--s2) var(--s3);
+  margin: 2px var(--s2);
+  transition: background var(--t-fast), transform var(--t-fast);
+}
+.item:hover { background: color-mix(in srgb, var(--in) 75%, transparent); }
+.item:active { transform: scale(.99); }
+.item.on { box-shadow: 0 8px 22px -12px var(--acc1); }
+.item .nm { font-size: 15px; }
+.item .sub { font-size: 13px; }
+
+/* Строка друга: удобная высота и аккуратная подложка */
+.urow { padding: var(--s2) var(--s3); gap: var(--s3); min-height: 56px; }
+.urow-w { border-radius: var(--r-lg); transition: background var(--t-fast); }
+.urow-w:hover { background: color-mix(in srgb, var(--in) 55%, transparent); }
+.urow-w.fb:hover::before { filter: brightness(1.15); }
+.urow .nm { font-weight: 650; }
+.urow .sub { font-size: 13px; }
+
+/* ---------- Карточки: плавный акцент при наведении (только для кликабельных) ---------- */
+.ev { transition: transform var(--t), box-shadow var(--t), border-color var(--t); }
+.ev[data-a]:hover, a.ev:hover, .ev.clickable:hover {
+  transform: translateY(-2px); border-color: var(--ring);
+}
+
+/* ---------- Кнопки: три уровня важности ---------- */
+.btn, .sm-b, .sm-g, .ib { transition: transform var(--t-fast) var(--ease), background var(--t), box-shadow var(--t), filter var(--t); }
+.sm-b { box-shadow: 0 6px 16px -10px var(--acc1); }
+.sm-b:hover { filter: brightness(1.08); }
+.sm-g:hover { background: color-mix(in srgb, var(--in) 70%, var(--acc1) 30%); }
+.btn:focus-visible, .sm-b:focus-visible, .sm-g:focus-visible, .ib:focus-visible { box-shadow: var(--focus); outline: none; }
+
+/* ---------- Поля: заметный фокус ---------- */
+.field-i:focus-visible, .search:focus-visible, .cmp textarea:focus-visible { outline: none; }
+
+/* ---------- Всплывающие сообщения: компактнее и ярче ---------- */
+.toast {
+  border-radius: var(--r-md);
+  padding: 11px 16px;
+  font-weight: 600;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  max-width: min(92vw, 420px); text-align: center;
+  animation: v28-in .22s var(--ease) backwards;
+}
+
+/* ---------- Пустые состояния: спокойнее и понятнее ---------- */
+.hint { padding: var(--s5) var(--s4); font-size: 14px; }
+
+/* ---------- Шапки страниц: единый вид ---------- */
+.topbar .brand { font-weight: 800; }
+.topbar .sub { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+/* ---------- Мобильная сенсорность ---------- */
+@media (pointer: coarse) {
+  .item { min-height: 52px; }
+  .sec { padding-top: var(--s4); }
+}
+
+/* ---------- Меньше движения: без анимаций появления ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .page > *, .ev, .post, .item, .urow-w, .toast { animation: none !important; }
+  .ev, .item, .btn, .sm-b, .sm-g, .ib { transition: none !important; }
+  .avw::before { animation: none !important; }
+}

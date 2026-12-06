@@ -5,23 +5,42 @@
 .cur-ico { width: 1.15em; height: 1.15em; object-fit: contain; vertical-align: -0.22em; display: inline-block; }
 
 /* ---------- Рамки аватара ---------- */
-/* Обёртка: кольцо рисуется за аватаром, сам аватар остаётся круглым и не обрезается */
+/* Рамка — это подложка за аватаром: цветной диск чуть больше аватара
+   и мягкое свечение за ним. Аватар остаётся поверх и не обрезается. */
 .avw {
+  --fr: #8b6cff;
   position: relative; display: inline-grid; place-items: center; flex: none;
-  border-radius: 50%; padding: 3px; isolation: isolate;
+  isolation: isolate; margin: 4px; border-radius: 50%;
 }
 .avw::before {
-  content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: -1;
-  animation: frm-spin 5s linear infinite;
+  content: ""; position: absolute; inset: -4px; border-radius: 50%; z-index: -1;
+  background: var(--fr); animation: frm-spin 9s linear infinite;
 }
-.frm-frame_ice::before     { background: conic-gradient(#e8fbff, #7fd8ff, #ffffff, #56b8ff, #e8fbff); }
-.frm-frame_aurora::before  { background: conic-gradient(#3dffb0, #7b61ff, #ff5fa2, #3dffb0); animation-duration: 3s; }
-.frm-frame_galaxy::before  { background: conic-gradient(#1b0a3a, #7b61ff, #38e1ff, #ff5fa2, #1b0a3a); animation-duration: 4s; box-shadow: 0 0 14px #7b61ff88; }
-.frm-frame_crown::before   { background: conic-gradient(#ffd76a, #fff3b0, #ffb800, #ffd76a); animation: frm-spin 6s linear infinite, frm-glow 2s ease-in-out infinite; }
-.frm-creator::before       { background: conic-gradient(#ffd76a, #ff5fa2, #7b61ff, #38e1ff, #ffd76a); animation-duration: 3.5s; box-shadow: 0 0 16px #ffd76a66; }
+.avw::after {
+  content: ""; position: absolute; inset: -8px; border-radius: 50%; z-index: -2;
+  background: var(--fr); opacity: .35; filter: blur(7px);
+}
+.frm-frame_ice     { --fr: conic-gradient(#e8fbff, #7fd8ff, #ffffff, #56b8ff, #e8fbff); }
+.frm-frame_aurora  { --fr: conic-gradient(#3dffb0, #7b61ff, #ff5fa2, #3dffb0); }
+.frm-frame_galaxy  { --fr: conic-gradient(#1b0a3a, #7b61ff, #38e1ff, #ff5fa2, #1b0a3a); }
+.frm-frame_crown   { --fr: conic-gradient(#ffd76a, #fff3b0, #ffb800, #ffd76a); }
+.frm-creator       { --fr: conic-gradient(#ffd76a, #ff5fa2, #7b61ff, #38e1ff, #ffd76a); }
+.frm-frame_aurora::before, .frm-frame_galaxy::before { animation-duration: 6s; }
+.frm-frame_crown::before, .frm-creator::before { animation-duration: 7s; }
 
 @keyframes frm-spin { to { transform: rotate(360deg); } }
-@keyframes frm-glow { 50% { filter: brightness(1.45) drop-shadow(0 0 6px #ffd76a); } }
+
+/* Подложка строки друга: тонкий цветной градиент цвета его рамки */
+.urow-w.fb { position: relative; border-radius: var(--r-lg); margin: 2px 0; isolation: isolate; }
+.urow-w.fb::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--fc) 20%, transparent), transparent 78%);
+}
+.fb-frame_ice    { --fc: #7fd8ff; }
+.fb-frame_aurora { --fc: #3dffb0; }
+.fb-frame_galaxy { --fc: #7b61ff; }
+.fb-frame_crown  { --fc: #ffd76a; }
+.fb-creator      { --fc: #ffd76a; }
 
 /* ---------- Баннеры профиля ---------- */
 .pbanner {

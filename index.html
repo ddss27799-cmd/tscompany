@@ -233,7 +233,7 @@ function paneHTML(){
  return`<header class="chead"><button class="ib back" data-a="back">‹</button>${av}<div class="ct"><div class="cn">${esc(S.cur.name)}${roleB(fp)}</div><div class="cs">${esc(sub)}</div></div>${canMgmt&&S.cur.type==='channel'?`<button class="ib" data-a="delch" data-id="${ch.id}" title="Удалить канал">🗑</button>`:''}</header>
  <div class="body" id="body">${bodyHTML()}</div>${comp}`;
 }
-const urow=(p,btns)=>`<div class="urow-w">${p.banner_key?`<div class="mbnr ${bannerKey(p)}"></div>`:''}<div class="urow">${avEl(p,'sm')}<div class="meta"><div class="nm">${esc(nameOf(p))} ${roleB(p)}${p.banned?' <span class="rb" title="Заблокирован">🚫</span>':''}</div><div class="sub">@${esc(p.username)}</div></div>${btns}</div></div>`;
+const urow=(p,btns)=>`<div class="urow-w${p.frame_key?' fb fb-'+esc(p.frame_key):''}">${p.banner_key?`<div class="mbnr ${bannerKey(p)}"></div>`:''}<div class="urow">${avEl(p,'sm')}<div class="meta"><div class="nm">${esc(nameOf(p))} ${roleB(p)}${p.banned?' <span class="rb" title="Заблокирован">🚫</span>':''}</div><div class="sub">@${esc(p.username)}</div></div>${btns}</div></div>`;
 function peopleHTML(){
  const inc=S.incoming.length?`<div class="sec">Заявки в друзья</div>${S.incoming.map(f=>urow(f.p,`<button class="sm-b" data-a="accept" data-id="${f.fid}">Принять</button><button class="sm-g" data-a="unfr" data-id="${f.fid}">✕</button>`)).join('')}`:'';
  const out=S.outgoing.length?`<div class="sec">Отправлено</div>${S.outgoing.map(f=>urow(f.p,`<button class="sm-g" data-a="unfr" data-id="${f.fid}">Отменить</button>`)).join('')}`:'';
