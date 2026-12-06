@@ -57,6 +57,8 @@ const siteBase=()=>location.origin+location.pathname.replace(/\/[^/]*$/,'/');
 /* ============ ИКОНКИ ПРИЛОЖЕНИЙ ============ */
 /* У каждого приложения свой цвет и свой символ. Используются в меню, в шапках и в списке «Приложения». */
 const QAPPS = {
+  shop:    { name: 'Магазин призов',  d: 'Подарки и NFT за монеты', c: ['#ff8a3d', '#ffc04d'], href: 'shop.html', g: '<path d="M5 9h14l-1.2 9.2a2 2 0 01-2 1.8H8.2a2 2 0 01-2-1.8L5 9z" fill="#fff"/><path d="M8.5 9V7.5a3.5 3.5 0 017 0V9" fill="none" stroke="#fff" stroke-width="2"/>' },
+  manage:  { name: 'Управление',        d: 'Игры, магазин и подарки', c: ['#5b8cff', '#8f7bff'], href: 'manage.html', g: '<path d="M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z" fill="#fff"/><path d="M4 12h2.2M17.8 12H20M12 4v2.2M12 17.8V20M6.3 6.3l1.6 1.6M16.1 16.1l1.6 1.6M6.3 17.7l1.6-1.6M16.1 7.9l1.6-1.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' },
   chat:    { name: 'Чаты',             d: 'Друзья, каналы и сообщения', c: ['#8f7bff', '#ff5fa2'], href: 'index.html',      g: '<path d="M4 6a2 2 0 012-2h12a2 2 0 012 2v8a2 2 0 01-2 2h-7l-4 3v-3H6a2 2 0 01-2-2V6z" fill="#fff"/>' },
   events:  { name: 'События',          d: 'Записи на мероприятия',     c: ['#ff8a3d', '#ffc04d'], href: 'events.html',      g: '<rect x="4" y="5" width="16" height="15" rx="3" fill="none" stroke="#fff" stroke-width="2"/><path d="M4 10h16M9 3v4M15 3v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' },
   dino:    { name: 'Динозаврик',       d: 'Раннер и лидерборд',        c: ['#2fbf71', '#7ae0a1'], href: 'dino.html',        g: '<path d="M5 13c0-4 3-7 7-7h3l2-2v4c1 1 1 3 0 4l-1 6h-2l-1-4h-3l-1 4H7l1-5c-2 0-3-.5-3-1z" fill="#fff"/><circle cx="15.5" cy="9.5" r="1" fill="#2fbf71"/>' },

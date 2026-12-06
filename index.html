@@ -258,6 +258,8 @@ async function paintFound(){
 }
 function qTiles(me){
  const keys=['support','events','games','inventory','market','invite','auth','tokens','quikid'];
+  keys.push('shop');
+  if(isTopRole(me.role)||me.role==='admin'||me.role==='moderator')keys.push('manage');
  if(QuikBeta.isOn('builder'))keys.push('builder');
  if(QuikBeta.isOn('store'))keys.push('store');
  if(document.documentElement.dataset.xmas==='1')keys.push('calendar');

@@ -490,3 +490,73 @@ h1, h2, h3 { letter-spacing: -.02em; }
   display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px;
   font-size: 11px; font-weight: 700; color: var(--mut); border: 1px solid var(--bd-2);
 }
+
+/* ---------- Магазин призов ---------- */
+.sh-page .sh-wallet { display: flex; gap: 10px; margin: 6px 0 14px; flex-wrap: wrap; }
+.sh-chip {
+  flex: 1; min-width: 150px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 12px 14px; border-radius: var(--r-l); background: var(--card); border: 1px solid var(--bd); box-shadow: var(--shadow);
+}
+.sh-chip span { font-size: 19px; font-weight: 800; }
+.sh-chip small { width: 100%; color: var(--mut); font-size: 12px; }
+.sh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.sh-card {
+  display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: var(--r-xl);
+  background: var(--card); border: 1px solid var(--bd); box-shadow: var(--shadow);
+  transition: transform var(--t) var(--ease), border-color var(--t);
+  animation: bub-in .25s var(--ease) backwards;
+}
+.sh-card:hover { transform: translateY(-2px); border-color: var(--ring); }
+.sh-card.out { opacity: .55; }
+.sh-art { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: var(--r-l); background: var(--in); display: block; }
+.sh-emoji { display: grid; place-items: center; font-size: 64px; }
+.sh-body h3 { margin: 4px 0 4px; font-size: 16px; font-weight: 750; }
+.sh-body p { margin: 0; color: var(--mut); font-size: 13px; line-height: 1.4; }
+.sh-tag {
+  display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+  color: var(--acc); background: var(--soft);
+}
+.sh-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+.sh-price { font-weight: 800; font-size: 16px; display: inline-flex; align-items: center; gap: 4px; }
+.sh-left { color: var(--mut); font-size: 12px; width: 100%; }
+.sh-buy { margin-left: auto; min-width: 96px; padding: 10px 14px; }
+.sh-note { text-align: left; margin-top: 16px; }
+.sh-modal { width: min(440px, 100%); }
+.sh-confirm { padding: 16px 18px 6px; text-align: center; }
+.sh-confirm .sh-art { max-width: 180px; margin: 0 auto 10px; }
+.sh-confirm h3 { margin: 0 0 4px; font-size: 19px; font-weight: 800; }
+.sh-confirm p { margin: 0 0 14px; }
+.sh-sum { text-align: left; background: var(--in); border-radius: var(--r-l); padding: 6px 14px; margin-bottom: 14px; }
+.sh-sum div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--bd); font-size: 14px; }
+.sh-sum div:last-child { border-bottom: 0; }
+.sh-sum span { color: var(--mut); }
+.sh-sum b.bad { color: var(--danger); }
+.sh-manage { text-decoration: none; }
+.sh-confirm .btn:disabled { opacity: .5; }
+
+/* ---------- Управление (телефон) ---------- */
+.mg-page .mg-tabs { overflow-x: auto; }
+.mg-card { background: var(--card); border: 1px solid var(--bd); border-radius: var(--r-xl); box-shadow: var(--shadow); padding: 18px; margin-bottom: 14px; }
+.mg-card h3 { margin: 0 0 12px; font-size: 17px; font-weight: 800; }
+.mg-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 0; border-bottom: 1px solid var(--bd);
+}
+.mg-row:last-child { border-bottom: 0; }
+.mg-row.col { flex-direction: column; align-items: stretch; }
+.mg-row b { display: block; font-size: 15px; }
+.mg-row small { color: var(--mut); font-size: 12px; }
+.mg-item { min-width: 0; flex: 1; }
+.mg-row .seg { margin: 0; max-width: 320px; }
+.mg-form { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+.mg-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mg-two .btn { margin: 0; }
+.mg-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mg-links a { text-align: center; text-decoration: none; padding: 14px 10px; }
+.mg-link { display: block; text-align: center; text-decoration: none; margin-top: 14px; }
+@media (max-width: 520px) {
+  .mg-two, .mg-links { grid-template-columns: 1fr; }
+  .sh-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .sh-card { padding: 10px; }
+  .sh-emoji { font-size: 44px; }
+}
