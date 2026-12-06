@@ -1,6 +1,6 @@
 /* Управление: один экран для телефона. Разделы зависят от роли.
    Каждое действие проверяет сервер; здесь только удобный показ. */
-const MG = { me: null, pt: null, ny: null, shop: null, sec: 'games', busy: false, form: false };
+const MG = { me: null, pt: null, ny: null, shop: null, phrases: [], edit: null, sec: 'games', busy: false, form: false };
 const STAFF = ['owner', 'main_owner', 'creator', 'admin', 'moderator'];
 
 async function load() {
@@ -8,6 +8,7 @@ async function load() {
   MG.pt = await val(sb.rpc('pt2_state'));
   MG.ny = await val(sb.rpc('ny_state'));
   MG.shop = await val(sb.rpc('shop_list'));
+  MG.phrases = isCreator() ? ((await val(sb.rpc('support_phrases_list'))) || []) : [];
 }
 
 const isCreator = () => MG.me.role === 'creator';
@@ -84,10 +85,56 @@ function linksHTML() {
   return `<div class="mg-links">${l.map(([h, t]) => `<a class="sm-g" href="${h}">${t}</a>`).join('')}</div>`;
 }
 
+
+/* ---------- Помощник поддержки: фразы и теги (только Создатель) ---------- */
+function tagsHTML() {
+  return QTAGS.list.map(([k, d]) => `<button type="button" class="tag-chip" data-a="tag" data-v="{${k}}" title="${esc(d)}">{${k}}</button>`).join('');
+}
+function previewText(text) {
+  return QTAGS.expand(text || '', { profile: MG.me, stats: MG.phStats || {}, now: Date.now() });
+}
+function helperHTML() {
+  const list = (MG.phrases || []).map(p => `<div class="mg-row">
+      <div class="mg-item"><b>${esc((p.triggers || []).join(', '))}</b><small>${esc(p.reply).slice(0, 90)}${p.reply.length > 90 ? '…' : ''}</small></div>
+      <div class="mg-acts">
+        <button class="${p.active ? 'sm-g' : 'sm-b'}" data-a="phrasetoggle" data-id="${p.id}">${p.active ? 'Выкл' : 'Вкл'}</button>
+        <button class="sm-g" data-a="phraseedit" data-id="${p.id}">Изменить</button>
+        <button class="sm-g danger-t" data-a="phrasedel" data-id="${p.id}">✕</button>
+      </div></div>`).join('');
+  const cur = MG.edit && MG.edit !== 'new' ? (MG.phrases || []).find(x => x.id === MG.edit) : null;
+  const editing = MG.edit ? (cur || { triggers: [], reply: '', active: true, id: 'new' }) : null;
+  const form = editing ? `<form class="mg-form" data-a="phrasesave">
+      <input type="hidden" name="id" value="${editing.id === 'new' ? '' : editing.id}">
+      <label class="lbl">Слова-триггеры, через запятую (до 10)<input name="triggers" class="field-i" maxlength="400" value="${esc((editing.triggers || []).join(', '))}" placeholder="например: цена, стоимость" required></label>
+      <label class="lbl">Ответ бота<textarea name="reply" id="mg-reply" class="field-i" rows="4" maxlength="1000" required>${esc(editing.reply)}</textarea></label>
+      <div class="tag-bar">${tagsHTML()}</div>
+      <div class="mg-prev"><span class="lbl">Предпросмотр, с вашими данными</span><div id="mg-prev" class="bub">${esc(previewText(editing.reply))}</div></div>
+      <label class="mg-check"><input type="checkbox" name="active" ${editing.active ? 'checked' : ''}> Включена</label>
+      <div class="mg-two"><button type="button" class="btn g" data-a="phrasecancel">Отмена</button><button class="btn" type="submit">Сохранить</button></div>
+    </form>` : `<button class="btn" data-a="phrasenew">+ Новая фраза</button>`;
+  return `<p class="hint mg-hint">Фраза срабатывает, если пользователь пишет любое из её слов. Фразы проверяются после действий с паролем и ником, поэтому их не перехватят. Теги подставляются сами: {name} станет ником, {coins} монетами.</p>
+    ${list || '<p class="hint">Фраз пока нет. Добавьте первую.</p>'}${form}
+    <details class="mg-tags"><summary>Все теги (${QTAGS.list.length})</summary><div class="tag-bar">${tagsHTML()}</div></details>`;
+}
+function insertTag(tag) {
+  const ta = document.getElementById('mg-reply');
+  if (!ta) return;
+  const a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? a;
+  ta.value = ta.value.slice(0, a) + tag + ta.value.slice(b);
+  ta.focus();
+  ta.selectionStart = ta.selectionEnd = a + tag.length;
+  const pv = document.getElementById('mg-prev');
+  if (pv) pv.textContent = previewText(ta.value);
+}
+async function savePhrase(id, triggers, reply, active) {
+  return val(sb.rpc('support_phrase_save', { p_id: id || null, p_triggers: triggers, p_reply: reply, p_active: active }));
+}
+
 const SECTIONS = [
   ['games', '🎮 Игры', gamesHTML, () => isCreator()],
   ['shop', '🛍 Магазин', shopHTML, () => true],
   ['gifts', '🎁 Подарки', giftsHTML, () => true],
+  ['helper', '🤖 Помощник', helperHTML, () => isCreator()],
   ['links', '🔗 Панели', linksHTML, () => true],
 ];
 
@@ -153,6 +200,25 @@ async function act(a, el, form) {
       }));
       toast('Подарки выданы' + (r && r.count ? `: ${r.count}` : '')); break;
     }
+    case 'phrasenew': MG.edit = 'new'; return paint();
+    case 'phraseedit': MG.edit = el.dataset.id; return paint();
+    case 'phrasecancel': MG.edit = null; return paint();
+    case 'phrasetoggle': {
+      const ph = (MG.phrases || []).find(x => x.id === el.dataset.id);
+      if (!ph) return;
+      await savePhrase(ph.id, ph.triggers, ph.reply, !ph.active);
+      toast(ph.active ? 'Фраза выключена' : 'Фраза включена'); break;
+    }
+    case 'phrasedel':
+      if (!confirmed('Удалить фразу? Её не вернуть.')) return;
+      await val(sb.rpc('support_phrase_delete', { p_id: el.dataset.id }));
+      toast('Фраза удалена'); MG.edit = null; break;
+    case 'phrasesave': {
+      const f = new FormData(form);
+      const triggers = String(f.get('triggers') || '').split(',').map(x => x.trim()).filter(Boolean);
+      await savePhrase(f.get('id') || null, triggers, String(f.get('reply') || ''), !!f.get('active'));
+      toast('Фраза сохранена'); MG.edit = null; break;
+    }
     default: return;
   }
   if (a !== 'shopsave') { await load(); }
@@ -163,11 +229,15 @@ document.addEventListener('click', async e => {
   const s = e.target.closest('[data-s]');
   if (s) { MG.sec = s.dataset.s; return paint(); }
   const el = e.target.closest('[data-a]');
+  if (el && el.dataset.a === 'tag') return insertTag(el.dataset.v);
   if (!el || el.tagName === 'FORM' || MG.busy) return;
   MG.busy = true;
   try { await act(el.dataset.a, el, null); }
   catch (err) { toast(ru(err)); }
   finally { MG.busy = false; }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'mg-reply') { const pv = document.getElementById('mg-prev'); if (pv) pv.textContent = previewText(e.target.value); }
 });
 document.addEventListener('submit', async e => {
   const form = e.target.closest('form[data-a]');

@@ -560,3 +560,20 @@ h1, h2, h3 { letter-spacing: -.02em; }
   .sh-card { padding: 10px; }
   .sh-emoji { font-size: 44px; }
 }
+
+/* ---------- Помощник: фразы и теги ---------- */
+.tag-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+.tag-chip {
+  border: 1px solid var(--bd-2); background: var(--in); color: var(--acc); font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 8px; cursor: pointer;
+  transition: background var(--t), transform var(--t) var(--ease);
+}
+.tag-chip:hover { background: var(--soft); }
+.tag-chip:active { transform: scale(.96); }
+.mg-prev { margin: 6px 0 10px; }
+.mg-prev .bub { max-width: 100%; white-space: pre-wrap; }
+.mg-check { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 14px; }
+.mg-acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.mg-hint { text-align: left; padding: 0 0 10px; }
+.mg-tags { margin-top: 12px; }
+.mg-tags summary { cursor: pointer; color: var(--mut); font-weight: 650; }
