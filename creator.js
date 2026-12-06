@@ -65,7 +65,7 @@ function nftFormHTML() {
       <option value="collectible">Коллекционный</option><option value="frame">Рамка</option><option value="banner">Баннер</option>
     </select>
     <select id="nrar" class="field-i" style="margin:0;width:140px">
-      <option value="common">Обычный</option><option value="rare">Редкий</option><option value="epic">Эпический</option><option value="mythic">Мифический</option>
+      <option value="common">Обычный</option><option value="rare">Редкий</option><option value="epic">Эпический</option><option value="mythic">Мифический</option><option value=\"superrare\">Сверхредкий</option><option value=\"legendary\">Легендарный</option><option value=\"hacker\">Hacker</option><option value=\"secret\">Secret</option><option value=\"divine\">Divine</option><option value=\"ultra_legendary\">Ultra Legendary</option>
     </select>
     <input id="nc" class="field-i" type="number" min="0" max="100" step="0.01" value="0" placeholder="Шанс %" style="margin:0;width:110px">
     <input id="nm" class="field-i" type="number" min="1" placeholder="Тираж (пусто = без лимита)" style="margin:0;width:200px">
