@@ -43,14 +43,12 @@ create policy "shop purchases own" on shop_purchases for select to authenticated
 -- изменения только через функции ниже
 
 -- Может ли пользователь управлять магазином
-create or replace function shop_can_manage() returns boolean
-language sql stable security definer set search_path = public as $$
+create or replace function shop_can_manage() returns boolean language sql stable security definer set search_path = public as $$
   select is_creator() or has_perm('gifts.send');
 $$;
 
 -- 1. Список товаров и баланс ----------------------------------
-create or replace function shop_list() returns jsonb
-language plpgsql security definer set search_path = public as $$
+create or replace function shop_list() returns jsonb language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); v_coins int; v_cry int; v_manage boolean; v_items jsonb;
 begin
   if uid is null then raise exception 'Войдите в аккаунт'; end if;
@@ -64,8 +62,7 @@ begin
 end $$;
 
 -- 2. Покупка --------------------------------------------------
-create or replace function shop_buy(p_item uuid) returns jsonb
-language plpgsql security definer set search_path = public as $$
+create or replace function shop_buy(p_item uuid) returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   uid uuid := auth.uid();
   it shop_items%rowtype;
@@ -107,11 +104,7 @@ begin
 end $$;
 
 -- 3. Создать или изменить товар (Создатель / право «Подарки») -
-create or replace function shop_save(
-  p_id uuid, p_title text, p_description text, p_emoji text, p_kind text,
-  p_nft_key text, p_chance numeric, p_price int, p_currency text, p_stock int, p_active boolean)
-returns uuid
-language plpgsql security definer set search_path = public as $$
+create or replace function shop_save( p_id uuid, p_title text, p_description text, p_emoji text, p_kind text, p_nft_key text, p_chance numeric, p_price int, p_currency text, p_stock int, p_active boolean) returns uuid language plpgsql security definer set search_path = public as $$
 declare v_id uuid;
 begin
   if not shop_can_manage() then raise exception 'Нет разрешения на управление магазином'; end if;
@@ -133,8 +126,7 @@ begin
   return v_id;
 end $$;
 
-create or replace function shop_set_active(p_id uuid, p_active boolean) returns boolean
-language plpgsql security definer set search_path = public as $$
+create or replace function shop_set_active(p_id uuid, p_active boolean) returns boolean language plpgsql security definer set search_path = public as $$
 begin
   if not shop_can_manage() then raise exception 'Нет разрешения на управление магазином'; end if;
   update shop_items set active = p_active where id = p_id;

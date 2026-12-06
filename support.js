@@ -1,7 +1,7 @@
 /* Поддержка: помощник Quik (бот), переписка с модератором и панель сотрудников.
    Бот отвечает локально и сразу. Пароли в историю не сохраняются. */
 const STAFF = ['owner', 'main_owner', 'creator', 'admin', 'moderator'];
-const SP = { me: null, staff: false, tab: 'bot', bot: null, botMsgs: [], ticket: null, tmsgs: [], tickets: [], cur: null, smsgs: [], draft: '', secret: false, rt: null, busy: false };
+const SP = { phrases: [], stats: {}, me: null, staff: false, tab: 'bot', bot: null, botMsgs: [], ticket: null, tmsgs: [], tickets: [], cur: null, smsgs: [], draft: '', secret: false, rt: null, busy: false };
 
 const botKey = () => 'quik_bot_v1_' + (SP.me ? SP.me.id : 'anon');
 function loadBotHistory() {
@@ -19,8 +19,30 @@ async function loadProfile() {
 }
 
 /* ---------- Бот: подключение к аккаунту ---------- */
+/* Фразы Создателя и статистика для тегов. Ошибки не должны ломать бота: берём пустые значения. */
+async function loadPhrases() {
+  try { SP.phrases = (await val(sb.rpc('support_phrases_list'))) || []; } catch (e) { SP.phrases = []; }
+}
+async function loadStats() {
+  const uid = SP.me.id;
+  const st = {};
+  try {
+    const f = await sb.from('friendships').select('id', { count: 'exact', head: true })
+      .eq('status', 'accepted').or(`requester.eq.${uid},addressee.eq.${uid}`);
+    st.friends = f.count || 0;
+  } catch (e) {}
+  try { const n = await sb.from('user_nfts').select('id', { count: 'exact', head: true }).eq('user_id', uid); st.nft_count = n.count || 0; } catch (e) {}
+  try { const p = await val(sb.rpc('pt2_state')); st.pt2_open = !!p.available; st.pt2_best = p.best || 0; } catch (e) {}
+  try { const n = await val(sb.rpc('ny_state')); st.ny_stage = n.stage; } catch (e) {}
+  try { const sh = await val(sb.rpc('shop_list')); st.shop_count = (sh.items || []).length; } catch (e) {}
+  st.ticket = !!SP.ticket;
+  SP.stats = st;
+}
+
 function makeBot() {
   return createSupportBot({
+    phrases: () => SP.phrases,
+    context: () => ({ profile: SP.me, stats: SP.stats, now: Date.now() }),
     profile: () => SP.me,
     verify: async pw => {
       const { error } = await sb.auth.signInWithPassword({ email: emailOf(SP.me.username), password: pw });
@@ -277,10 +299,11 @@ async function init() {
     return;
   }
   SP.staff = STAFF.includes(SP.me.role);
+  await loadTicket();
+  await Promise.all([loadPhrases(), loadStats()]);
   SP.bot = makeBot();
   loadBotHistory();
   if (!SP.botMsgs.length) SP.botMsgs = SP.bot.greeting().map(m => ({ ...m, at: Date.now() }));
-  await loadTicket();
   if (SP.ticket) SP.tab = 'bot';
   paintAll();
   startRT();

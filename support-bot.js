@@ -16,7 +16,12 @@ function createSupportBot(deps) {
   const MAX_TRIES = 5;
 
   const norm = s => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
-  const bot = (text, extra = {}) => ({ from: 'bot', text, ...extra });
+  /* Ответ бота: теги {name}, {coins} и т.д. подставляются из профиля и статистики */
+  const bot = (text, extra = {}) => ({
+    from: 'bot',
+    text: typeof QTAGS !== 'undefined' ? QTAGS.expand(text, deps.context ? deps.context() : {}) : text,
+    ...extra,
+  });
   const sys = text => ({ from: 'sys', text });
 
   const QUICK = ['Сменить ник', 'Сменить пароль', 'Описание', 'Баланс', 'Позвать модератора'];
@@ -143,6 +148,7 @@ function createSupportBot(deps) {
     if (!t) return [];
     const intent = intentOf(t);
 
+    /* 1. Действия с аккаунтом и передача модератору — всегда первые */
     if (intent === 'human') {
       const r = await deps.escalate();
       return [bot(r.existing
@@ -152,15 +158,19 @@ function createSupportBot(deps) {
     if (intent === 'forgot') {
       return [bot('Если забыли пароль, напишите модератору: он отправит ссылку для сброса. Нажмите «Позвать модератора».', { quick: ['Позвать модератора'] })];
     }
-    if (intent === 'nick') {
-      const fromText = valueAfterNa(raw);
-      return startFlow('nick', fromText);
-    }
+    if (intent === 'nick') return startFlow('nick', valueAfterNa(raw));
     if (intent === 'pwd') return startFlow('pwd');
-    if (intent === 'bio') {
-      const fromText = valueAfterNa(raw);
-      return startFlow('bio', fromText);
+    if (intent === 'bio') return startFlow('bio', valueAfterNa(raw));
+
+    /* 2. Фразы, которые написал Создатель */
+    const phrases = (deps.phrases && deps.phrases()) || [];
+    for (const ph of phrases) {
+      if (!ph.active) continue;
+      const hit = (ph.triggers || []).some(tr => { const x = norm(tr); return x && t.includes(x); });
+      if (hit) return [bot(ph.reply, { quick: QUICK })];
     }
+
+    /* 3. Встроенные ответы */
     if (intent === 'balance') {
       const p = deps.profile() || {};
       return [bot(`Монеты: ${p.coins || 0}. Кристаллы: ${p.crystals || 0}.`, { quick: QUICK })];

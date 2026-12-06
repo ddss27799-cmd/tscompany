@@ -32,8 +32,7 @@ create policy "pt2 scores read" on pt2_scores for select to authenticated using 
 -- записи идут только через функции ниже (security definer), прямой записи нет
 
 -- 2. Состояние игры для текущего пользователя ----------------
-create or replace function pt2_state() returns jsonb
-language plpgsql security definer set search_path = public as $$
+create or replace function pt2_state() returns jsonb language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); cr boolean; op boolean; mine int;
 begin
   if uid is null then raise exception 'Войдите в аккаунт'; end if;
@@ -48,8 +47,7 @@ begin
 end $$;
 
 -- 3. Открыть / закрыть игру: только Создатель -----------------
-create or replace function pt2_set_open(p_open boolean) returns jsonb
-language plpgsql security definer set search_path = public as $$
+create or replace function pt2_set_open(p_open boolean) returns jsonb language plpgsql security definer set search_path = public as $$
 begin
   if not is_creator() then raise exception 'Открывать игру может только Создатель'; end if;
   update pt2_settings set open = p_open, updated_at = now() where id = 1;
@@ -58,8 +56,7 @@ end $$;
 
 -- 4. Отправка результата -------------------------------------
 -- Пороги: при первом достижении даётся подарок с шансом на NFT.
-create or replace function pt2_submit(p_score int) returns jsonb
-language plpgsql security definer set search_path = public as $$
+create or replace function pt2_submit(p_score int) returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   uid uuid := auth.uid();
   cr boolean; op boolean; prev int := 0; granted int := 0; i int;
@@ -98,9 +95,7 @@ begin
 end $$;
 
 -- 5. Лидерборд ------------------------------------------------
-create or replace function pt2_leaderboard(p_limit int default 50)
-returns table (username text, display_name text, best int, is_creator boolean, me boolean)
-language sql stable security definer set search_path = public as $$
+create or replace function pt2_leaderboard(p_limit int default 50) returns table (username text, display_name text, best int, is_creator boolean, me boolean) language sql stable security definer set search_path = public as $$
   select p.username, p.display_name, s.best, (p.role = 'creator'), (p.id = auth.uid())
   from pt2_scores s join profiles p on p.id = s.user_id
   where p.banned = false
