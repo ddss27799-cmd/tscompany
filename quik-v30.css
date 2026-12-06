@@ -450,3 +450,43 @@ h1, h2, h3 { letter-spacing: -.02em; }
   .tlist { border-right: 0; max-height: 40dvh; }
   .sup-page .body { max-height: calc(100dvh - 240px); }
 }
+
+/* ---------- Лидерборды: Создатель красным, «вне игры» ---------- */
+.lb-row.is-creator, .adm-row.is-creator, .lb-row.is-creator.me {
+  border-color: #ff3347 !important;
+  box-shadow: 0 0 0 2px rgba(255, 51, 71, .45), 0 0 18px -4px rgba(255, 51, 71, .5) !important;
+}
+.adm-row.is-creator { border: 1px solid #ff3347; border-radius: 12px; }
+.out-tag {
+  display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; color: #ff3347; vertical-align: middle;
+  border: 1px solid rgba(255, 51, 71, .55); background: rgba(255, 51, 71, .12);
+}
+
+/* ---------- Новогодняя PT2 ---------- */
+.pt-ctl {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 14px; margin-bottom: 14px; border-radius: var(--r-l);
+  background: var(--card); border: 1px solid var(--bd-2); box-shadow: var(--shadow);
+}
+.pt-ctl small { color: var(--mut); }
+.pt-stage { position: relative; max-width: 420px; margin: 0 auto; }
+.pt-cv {
+  display: block; width: 100%; aspect-ratio: 360 / 520; border-radius: 24px;
+  border: 1px solid var(--bd-2); box-shadow: var(--lift); touch-action: none; cursor: pointer;
+}
+.pt-over {
+  position: absolute; inset: 0; border-radius: 24px; display: grid; place-items: center; padding: 20px;
+  background: rgba(10, 6, 30, .55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+.pt-card { text-align: center; color: #fff; max-width: 300px; }
+.pt-card h2 { margin: 0 0 8px; font-size: 24px; font-weight: 800; }
+.pt-card p { margin: 0 0 16px; color: #e2dcff; font-size: 14px; }
+.pt-card .btn:disabled { opacity: .45; }
+.pt-rules { text-align: left; max-width: 420px; margin: 12px auto 0; font-size: 13px; }
+.pt-stage .pt-over { min-height: 0; }
+.game-card.locked { opacity: .55; cursor: not-allowed; filter: grayscale(.35); }
+.lock-tag {
+  display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; color: var(--mut); border: 1px solid var(--bd-2);
+}

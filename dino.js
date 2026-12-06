@@ -29,7 +29,7 @@ async function loadAll(){
   if(!D.me)return false;
   const rows=(await val(sb.from('dino_upgrades').select('upgrade_key,level').eq('user_id',D.me.id)))||[];
   D.lv={jump:0,speed:0,shield:0};rows.forEach(r=>D.lv[r.upgrade_key]=r.level);
-  D.board=(await val(sb.rpc('get_dino_leaderboard',{p_limit:20})))||[];
+  D.board=await withRoles((await val(sb.rpc('get_dino_leaderboard',{p_limit:20})))||[],'player');
   const mine=D.board.find(r=>r.player===D.me.username);
   D.best=mine?mine.best:0;
   return true;
@@ -38,7 +38,7 @@ async function loadAll(){
 /* ---------- разметка ---------- */
 function hudText(){return`${D.me.coins} монет · рекорд ${D.best}`}
 function boardHTML(){
-  return D.board.map((r,i)=>`<div class="adm-row" style="${r.player===D.me.username?'color:#b59cff':''}"><div style="width:26px;color:var(--mut)">${i+1}</div><div class="meta"><div class="nm">@${esc(r.player)}</div></div><b>${r.best}</b></div>`).join('')
+  return D.board.map((r,i)=>`<div class="adm-row ${r.is_creator?'is-creator':''}" style="${r.player===D.me.username?'color:#b59cff':''}"><div style="width:26px;color:var(--mut)">${i+1}</div><div class="meta"><div class="nm">@${esc(r.player)}${lbTag(r)}</div></div><b>${r.best}</b></div>`).join('')
     ||'<div class="hint">Пока нет результатов. Будьте первым!</div>';
 }
 function shopHTML(){
@@ -233,7 +233,7 @@ async function gameOver(){
     const{data,error}=await sb.rpc('submit_dino_score',{p_score:g.score});
     if(error)throw error;
     D.best=Math.max(D.best,data||0);
-    D.board=(await val(sb.rpc('get_dino_leaderboard',{p_limit:20})))||[];
+    D.board=await withRoles((await val(sb.rpc('get_dino_leaderboard',{p_limit:20})))||[],'player');
     if(t)t.textContent=`Счёт: ${g.score} · рекорд: ${D.best}`;
     updateHud();refreshBoard();
     const pr=await val(sb.rpc('dino_prize',{p_score:g.score}));

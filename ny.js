@@ -27,6 +27,7 @@ async function load() {
 }
 async function loadBoard() {
   NY.board = await val(sb.rpc('ny_leaderboard', { p_limit: 50 }));
+  if (NY.board && NY.board.rows) await withRoles(NY.board.rows, 'username');
 }
 
 const stageOK = n => NY.s.stage >= n;
@@ -129,9 +130,9 @@ function boardHTML() {
   const note = b.frozen
     ? '<p class="hint" style="text-align:left">Лидерборд заморожен. Итоги зафиксированы.</p>'
     : '<p class="hint" style="text-align:left">Глобальный лидерборд по открытым подаркам. Заморозится 19 декабря.</p>';
-  const rows = (b.rows || []).map((r, i) => `<div class="lb-row ${r.me ? 'me' : ''}">
+  const rows = (b.rows || []).map((r, i) => `<div class="lb-row ${lbClass(r)}">
       <span class="rk">${i + 1}</span>
-      <span class="nm"><b>${esc(r.display_name || r.username)}</b><small>@${esc(r.username)}</small></span>
+      <span class="nm"><b>${esc(r.display_name || r.username)}${lbTag(r)}</b><small>@${esc(r.username)}</small></span>
       <span class="gf">${r.gifts} 🎁</span></div>`).join('');
   return note + (rows || '<div class="hint">Пока никто не открыл подарок. Станьте первым!</div>');
 }

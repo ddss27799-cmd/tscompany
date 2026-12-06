@@ -270,3 +270,17 @@ function msgBody(body, mine) {
   const key = p[1], chance = p[2];
   return `<div class="gcard"><img src="${esc(NFT_IMG[key] || 'christmas-gift.png')}" alt=""><div><b>🎁 Подарок</b><small>Шанс на NFT «${esc(NFT_TITLE[key] || key)}»: ${esc(chance)}%</small></div></div>${btn}`;
 }
+
+/* ============ ЛИДЕРБОРДЫ (общие для всех игр) ============
+   Создатель в рейтинге отмечается красной рамкой и подписью «вне игры». */
+async function withRoles(rows, key) {
+  const names = [...new Set((rows || []).map(r => r[key]).filter(Boolean))];
+  if (!names.length) return rows || [];
+  const pr = (await val(sb.from('profiles').select('username,role').in('username', names))) || [];
+  const roles = {};
+  pr.forEach(p => { roles[p.username] = p.role; });
+  rows.forEach(r => { r.is_creator = roles[r[key]] === 'creator'; });
+  return rows;
+}
+const lbClass = r => [r.is_creator ? 'is-creator' : '', r.me ? 'me' : ''].filter(Boolean).join(' ');
+const lbTag = r => r.is_creator ? '<small class="out-tag">вне игры</small>' : '';
