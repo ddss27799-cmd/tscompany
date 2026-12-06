@@ -12,6 +12,10 @@ const TIER_INFO = {
   epic:      { name: 'Эпический',   color: '#b25cff', art: 'gift-epic.png' },
   mythic:    { name: 'Мифический',  color: '#ff3d6b', art: 'gift-mythic.png' },
   legendary: { name: 'Легендарный', color: '#ffd21a', art: 'gift-mythic.png' },
+  hacker:          { name: 'Hacker',          color: '#3dff7a', art: 'gift-hacker.png' },
+  secret:          { name: 'Secret',          color: '#b57bff', art: 'gift-secret.png' },
+  divine:          { name: 'Divine',          color: '#fff3b0', art: 'gift-divine.png' },
+  ultra_legendary: { name: 'Ultra Legendary', color: '#ff7ad9', art: 'gift-ultra.png' },
 };
 const GIFT_ART = Object.fromEntries(Object.entries(TIER_INFO).map(([k, v]) => [k, v.art]));
 GIFT_ART.combined = 'gift-combined.png';
@@ -91,7 +95,7 @@ const SFX = (() => {
     g.gain.setValueAtTime(vol, t);
     src.start(t);
   }
-  const tierKey = rarity => rarity === 'mythic' || rarity === 'legendary' ? 'top'
+  const tierKey = rarity => ['mythic', 'legendary', 'hacker', 'secret', 'divine', 'ultra_legendary'].includes(rarity) ? 'top'
     : ['rare', 'superrare', 'epic'].includes(rarity) ? 'high' : 'common';
 
   return {

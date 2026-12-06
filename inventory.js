@@ -20,16 +20,16 @@ function comboCard(b) {
   return `<div class="ev">
     <div class="task-top"><span>Комбинированный подарок</span><span class="reward">10% на улучшение</span></div>
     <div class="gcard" style="border:0;padding:0;background:none"><img class="gcard-img" src="gift-combined.png" alt="">
-      <div><b>Комбинированный подарок</b><small>Откроется в обычный подарок. С шансом 10% его можно улучшить за 5 тапов.</small></div></div>
+      <div><b>Комбинированный подарок</b><small>Откроется в обычный подарок. Каждые 5 тапов поднимают его на ступень редкости.</small></div></div>
     <div class="foot"><span class="sp"></span><button class="sm-b" data-a="opencombo" data-id="${b.id}">Открыть</button></div></div>`;
 }
 
 /* Обычный подарок из комбинатора: открыть сразу или улучшить тапами (если можно) */
 function unitCard(u) {
   return `<div class="ev">
-    <div class="task-top"><span>${u.upgraded ? 'Редкий подарок' : 'Обычный подарок'}</span><span class="reward">${u.upgradable && !u.upgraded ? '✨ можно улучшить' : ''}</span></div>
+    <div class="task-top"><span>${u.upgraded ? 'Улучшенный подарок' : 'Обычный подарок'}</span><span class="reward">${u.upgradable && !u.upgraded ? '✨ можно улучшить' : ''}</span></div>
     <div class="gcard" style="border:0;padding:0;background:none"><img class="gcard-img" src="${u.image || GIFT_ART[u.tier] || GIFT_ART.common}" alt="">
-      <div><b>${u.upgraded ? 'Редкий подарок' : 'Обычный подарок'}</b><small>${u.upgradable && !u.upgraded ? 'Тапните 5 раз, чтобы улучшить, или откройте сразу.' : 'Откройте, чтобы узнать приз.'}</small></div></div>
+      <div><b>${u.upgraded ? 'Улучшенный подарок' : 'Обычный подарок'}</b><small>${u.upgradable && !u.upgraded ? 'Тапните 5 раз, чтобы улучшить, или откройте сразу.' : 'Откройте, чтобы узнать приз.'}</small></div></div>
     <div class="foot"><span class="sp"></span><button class="sm-b" data-a="openunit" data-id="${u.id}">Открыть</button></div></div>`;
 }
 

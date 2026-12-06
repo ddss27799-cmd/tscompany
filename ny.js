@@ -89,13 +89,13 @@ function combineHTML() {
     const on = NY.pick.includes(b.id);
     return `<div class="ev ${on ? 'pick' : ''}">
       <div class="gcard" style="border:0;padding:0;background:none">${giftImg(b.chance, 'gcard-img', b.source)}
-        <div><b>${b.source === 'combine' ? 'Комбинированный подарок' : 'Подарок'}</b><small>${b.source === 'combine' ? 'Откроется в обычный подарок. С шансом 10% его можно улучшить за 5 тапов.' : `Шанс на NFT «${esc(b.title)}»: ${(b.chance * 100).toFixed(1)}% · монет: ${b.coins}`}</small></div></div>
+        <div><b>${b.source === 'combine' ? 'Комбинированный подарок' : 'Подарок'}</b><small>${b.source === 'combine' ? 'Откроется в обычный подарок. Каждые 5 тапов поднимают его на ступень редкости.' : `Шанс на NFT «${esc(b.title)}»: ${(b.chance * 100).toFixed(1)}% · монет: ${b.coins}`}</small></div></div>
       <div class="foot"><span class="sp"></span>
         <button class="${on ? 'sm-b' : 'sm-g'}" data-a="pick" data-id="${b.id}">${on ? '✓ Выбран' : 'Выбрать'}</button></div></div>`;
   }).join('');
   const picked = NY.boxes.filter(b => NY.pick.includes(b.id));
   const preview = picked.length === 2
-    ? `<p class="ny-note">Результат: комбинированный подарок. Откроется в обычный подарок, а с шансом 10% его можно улучшить за 5 тапов. Оба подарка исчезнут.</p>`
+    ? `<p class="ny-note">Результат: комбинированный подарок. Откроется в обычный подарок, а каждые 5 тапов поднимают его на ступень редкости. Оба подарка исчезнут.</p>`
     : `<p class="hint">Выберите два подарка. Чем лучше подарки, тем лучше результат.</p>`;
   const result = NY.combined ? `<div class="ny-combo-ready"><p class="ny-note">Создан комбинированный подарок!</p><button class="sm-b" data-a="openc" data-id="${NY.combined.id}">Открыть</button></div>` : '';
   return `${preview}<div style="margin:6px 0 10px"><button class="sm-b" data-a="combine" ${picked.length === 2 ? '' : 'disabled'}>Скомбинировать</button></div>${result}${list}`;
