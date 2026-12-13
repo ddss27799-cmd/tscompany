@@ -1,0 +1,14 @@
+[build]
+  publish = "."
+
+# Мессенджер по адресу: https://ваш-сайт/название  (в интерфейсе показывается как название.quick)
+[[redirects]]
+  from = "/:slug"
+  to = "/space.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
